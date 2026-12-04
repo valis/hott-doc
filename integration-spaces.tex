@@ -1,0 +1,768 @@
+\documentclass[reqno]{amsart}
+
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{ifthen}
+\usepackage{xargs}
+\usepackage[all]{xy}
+\usepackage{mathtools}
+
+\hypersetup{colorlinks=true,linkcolor=blue}
+
+\newcommand{\axlabel}[1]{(#1) \phantomsection \label{ax:#1}}
+\newcommand{\axitem}[1]{\phantomsection \label{ax:#1}}
+\newcommand{\axref}[1]{(\hyperref[ax:#1]{#1})}
+
+\newcommand{\newref}[4][]{
+\ifthenelse{\equal{#1}{}}{\newtheorem{h#2}[hthm]{#4}}{\newtheorem{h#2}{#4}[#1]}
+\expandafter\newcommand\csname r#2\endcsname[1]{#3~\ref{#2:##1}}
+\expandafter\newcommand\csname R#2\endcsname[1]{#4~\ref{#2:##1}}
+\expandafter\newcommand\csname n#2\endcsname[1]{\ref{#2:##1}}
+\newenvironmentx{#2}[2][1=,2=]{
+\ifthenelse{\equal{##2}{}}{\begin{h#2}}{\begin{h#2}[##2]}
+\ifthenelse{\equal{##1}{}}{}{\label{#2:##1}}
+}{\end{h#2}}
+}
+
+\newref[section]{thm}{Theorem}{Theorem}
+\newref{lem}{Lemma}{Lemma}
+\newref{prop}{Proposition}{Proposition}
+\newref{cor}{Corollary}{Corollary}
+\newref{cond}{Condition}{Condition}
+
+\theoremstyle{definition}
+\newref{defn}{Definition}{Definition}
+\newref{example}{Example}{Example}
+\newref{notation}{Notation}{Notation}
+
+\theoremstyle{remark}
+\newref{remark}{Remark}{Remark}
+
+\numberwithin{figure}{section}
+
+\newcommand{\Lone}{\mathrm{L}^1}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\Simp}{\mathrm{S}}
+\newcommand{\Char}{\mathcal{B}}
+
+\DeclarePairedDelimiter\abs{\lvert}{\rvert}
+
+\makeatletter
+\let\oldabs\abs
+\def\abs{\@ifstar{\oldabs}{\oldabs*}}
+\makeatother
+
+\begin{document}
+
+\title{Lebesgue Spaces without Choice}
+
+\author{Valery Isaev}
+
+\begin{abstract}
+We develop Lebesgue integration constructively and without countable or dependent choice.
+Following Daniell, we take the integral as primary.
+An \emph{integration space} is a Riesz space with a truncation satisfying Ball's axiom, together with a positive linear functional.
+Its completion is the space $L^1$, and the associated measure is the metric Boolean ring of Boolean elements of $L^1$.
+Conversely, every measure ring yields an integration space of simple functions.
+Passing from a measure to an integral and back is the identity.
+In the other direction we obtain an isometric embedding of $L^1$-spaces, which is onto under dependent choice; whether it is onto in general remains open.
+
+We give two examples of integration spaces: Lebesgue integrals on $\mathbb{R}^n$ and Haar integrals on locally compact groups, whose existence and uniqueness we prove without choice.
+The former comes from its associated measure.
+For the latter this is known only in special cases, so in general we must work with integrals rather than measures.
+
+For $1 \le p \le \infty$ we construct the Lebesgue spaces $L^p$, together with the space $L^0$ of measurable functions, which contains all of them.
+A functional calculus gives products and powers $|f|^p$ without assuming multiplication.
+We show that $L^q$ is the dual of $L^p$ for $1 < p < \infty$ and $1/p + 1/q = 1$, and that $L^\infty$ is the dual of $L^1$, where the duals consist of normable and locally normable functionals, respectively.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Constructive measure theory goes back to Bishop~\cite{bishop} and Bishop and Cheng~\cite{bishop-cheng}.
+Their theory uses countable choice throughout: integrable functions are given by sequences, measurable sets are complemented sets, and many existence proofs select a sequence of witnesses from a $\forall\exists$ statement.
+Richman~\cite{richman-choice} argued that constructive mathematics should be developed without countable choice, and named measure theory as one of the main challenges for such a development.
+Avoiding choice is not only a matter of taste: countable choice fails in many sheaf models, and it is not validated by some type theories used for formalization.
+In this paper we develop Lebesgue integration, the measure ring of an integral, and the Lebesgue spaces $L^p$ for $0 \le p \le \infty$ without countable or dependent choice.
+
+The first question to address is what should serve as the basic objects of study in integration theory.
+Classically, one starts with a measure and then uses it to construct the integral and the associated Lebesgue spaces $L^p$.
+However, in the absence of countable choice, the usual theory of measure spaces becomes problematic.
+Measures of countable unions are in general only lower reals, so we cannot start from a $\sigma$-algebra, and the approach of Bishop and Cheng relies on complemented sets and sequences of witnesses.
+A more constructive approach is to adopt an algebraic perspective, as in \cite{coquand-palmgren}: instead of considering a ring of subsets of a given set, one equips an arbitrary Boolean ring with a measure.
+We call a Boolean ring equipped with a measure a \emph{measure ring}.
+The space $L^1$ of integrable functions can then be defined as the completion of the space of simple functions on a measure ring.
+
+Although this approach to measure theory behaves better constructively than the classical one based on $\sigma$-algebras, it still has a limitation.
+Namely, there are integration functionals, such as the Haar integral, for which it is not known whether they can be obtained constructively from a measure ring in this way.
+We therefore take a different approach, using \emph{integration spaces} as our basic objects, an idea that goes back to Daniell~\cite{daniell}.
+The integral is primary, and the measure is derived from it.
+Every measure ring gives rise to an integration space, and every integration space has an associated measure ring.
+Classically, nothing is lost by working with measure rings, but without choice we do not know whether every integration space comes from its measure ring.
+This is the reason we choose integration spaces, rather than measure rings, as our basic objects.
+
+The next question is what structure an integral should be defined on.
+Integrals are quite often defined on spaces of real-valued functions of some kind.
+For example, the Haar integral is defined on the space of compactly supported continuous functions on a locally compact group $G$.
+This space inherits from the real numbers the structure of a Riesz space, that is, an ordered vector space equipped with binary meets and joins.
+Note that it does not contain the constant function $1$ unless $G$ is compact.
+Stone~\cite{stone-integration} observed that the Daniell integral does not need this function: it is enough to assume that the function lattice is closed under the truncation $f \mapsto f \wedge 1$.
+We use an abstract version of this operation: a map $\tau \colon L \to L$ such that $\tau 0 = 0$ and
+\[ a \wedge \tau b \le \tau a \le a \]
+for all $a,b \in L$.
+On the positive cone, this is the first of the three axioms by which Ball~\cite{ball-truncated} defines truncated $\ell$-groups.
+An \emph{integration space} is a Riesz space with such a map $\tau$ together with a positive linear functional $I$.
+Its completion with respect to the seminorm $I|f|$ is the space $L^1(I)$ of integrable functions.
+
+\subsection{Integrals and measures}
+
+An element $e$ of $L^1(I)$ is \emph{Boolean} if $\tau(2e) = e$; classically, these are exactly the characteristic functions of integrable sets.
+The Boolean elements form a complete measure ring $\Char(I)$, the \emph{measure ring of $I$}.
+Conversely, every measure ring $B$ yields an integration space of simple functions, with an integral given by the measure.
+We show that these constructions are almost inverse to each other.
+Passing from a complete measure ring to its integral and back gives an isomorphism $B \cong \Char(L^1(B))$.
+In the other direction, we obtain an isometric embedding of $L^1(\Char(I))$ into $L^1(I)$, which is the identity on Boolean elements.
+These constructions are functorial, and they exhibit the category of complete measure rings as a coreflective full subcategory of the category of complete integration spaces.
+Classically, every complete integration space that is \emph{regular}, a mild continuity condition satisfied by our examples, lies in this subcategory: the embedding above is an isomorphism.
+Without choice, we do not know whether this is true.
+
+Our two main examples show where the difference matters.
+For the Lebesgue integral on $\mathbb{R}^n$ the embedding is onto without choice, since both the integral and the measure ring can be built from rational boxes.
+For Haar integrals on locally compact groups, this is known only in special cases, such as tori, discrete groups, and the $p$-adic integers.
+We prove existence and uniqueness of Haar integrals on locally compact, completely regular groups without choice, following Cartan's method~\cite{cartan} in the form given by Bishop~\cite{bishop-bridges}.
+Bishop works with metric groups and uses countable choice once; we work with groups given by a neighbourhood filter and remove this use.
+In general, therefore, the theory of Haar integrals has to be developed for integration spaces rather than for measure rings.
+
+\subsection{Lebesgue spaces}
+
+Classically, the elements of $L^p(\mu)$ are real-valued measurable functions, identified when they agree almost everywhere.
+Functions on $\mathbb{R}$ therefore act on them pointwise: $|f|^p$, $fg$ and, more generally, $\varphi(f_1,\dots,f_n)$ are defined by composition, and every inequality between such functions on $\mathbb{R}^n$ yields an inequality between the corresponding elements of $L^p$.
+This is how the $p$-norm is defined, and how H\"older's and Minkowski's inequalities are proved, for instance from Young's inequality $|xy| \le |x|^p/p + |y|^q/q$.
+In our setting, $L^1(I)$ is an abstract completion.
+Its elements are not functions, and the only operations available on them are those of a Riesz space and the truncation.
+Even $|f|^p$ has no a priori meaning.
+
+We therefore introduce a \emph{functional calculus}.
+It assigns to every tuple $f = (f_1,\dots,f_n)$ of elements and every function $\varphi \colon \mathbb{R}^n \to \mathbb{R}$ from a suitable class an element $\varphi(f)$, which plays the role of the composite $\varphi \circ f$.
+This assignment is required to be compatible with the structure: for fixed $f$, the map $\varphi \mapsto \varphi(f)$ is a Riesz homomorphism, the coordinate projections give back the $f_i$, the function $x \mapsto x \wedge 1$ gives the truncation, and composition of functions corresponds to substitution.
+It follows that $\varphi \le \psi$ on $\mathbb{R}^n$ implies $\varphi(f) \le \psi(f)$, so inequalities between real functions transfer to inequalities between elements, as in the classical case.
+
+The whole of $L^1(I)$ is not the natural domain of a functional calculus, since, for example, the product of two integrable functions need not be integrable.
+The natural domain is the subspace of \emph{bounded} elements of $L^1(I)$, those $f$ with $\tau_M|f| = |f|$ for some $M$, where $\tau_M f = M\tau(f/M)$; classically, this is $L^1 \cap L^\infty$.
+We call integration spaces of this form \emph{full}.
+They can also be characterized intrinsically: every element is bounded, the space is separated, and its unit ball is complete.
+If $I$ is regular, the full subspace is dense in $L^1(I)$, so nothing is lost by passing to it.
+On a full space we construct a functional calculus for a certain class of functions that includes products and the powers $|x|^p$ for $p \ge 1$.
+To do so, we adjoin a unit to the space using only the truncation and apply the constructive Stone--Yosida representation~\cite{coquand-spitters-sy,coquand-stone}; completeness of bounded sets ensures that the resulting elements lie in the space itself rather than in an extension of it.
+The transfer of inequalities gives H\"older's and Minkowski's inequalities, so $\|f\|_p = I(|f|^p)^{1/p}$ is a norm on a full space for $1 \le p < \infty$.
+The space $L^p(I)$ is defined as the completion of the full space with respect to this norm; for $p = 1$ it is $L^1(I)$ again.
+
+All the spaces $L^p(I)$ embed into a common space $L^0(I)$ of measurable elements, the completion of $L$ with respect to convergence in measure.
+Following Spitters~\cite{spitters-choice}, we define convergence in measure by a family of pseudometrics, which allows infinite integrals, such as Haar integrals on non-compact groups.
+Inside $L^0(I)$ we characterize each $L^p(I)$, which allows us to compare different exponents.
+The space $L^\infty(I)$ is the space of bounded elements of $L^0(I)$.
+Its norm, the essential supremum, is in general not located: it is only an upper real.
+So $L^\infty(I)$ is a normed space only in a weaker sense than Bishop's.
+
+Duality also needs some care.
+Constructively, the norm of a bounded linear functional need not exist as a real number, so the dual of a normed space consists of the \emph{normable} functionals, those whose norm exists.
+We show that $L^q(I)$ is isometrically isomorphic to the dual of $L^p(I)$ for $1 < p < \infty$ and $1/p + 1/q = 1$.
+For $p = 1$, the dual is $L^\infty(I)$, provided we use the larger class of \emph{locally normable} functionals.
+
+\subsection{Related work}
+
+Bishop and Cheng~\cite{bishop-cheng,bishop-bridges} define integration spaces in terms of sequences of functions and use countable choice throughout.
+In particular, their proof of the Daniell--Stone theorem, which represents an integral by a measure, uses choice, and this is exactly the step that we cannot carry out in general.
+Coquand and Palmgren~\cite{coquand-palmgren} introduced measure rings, Boolean rings with a metric given by a measure, as a choice-free notion of measure.
+We add the passage from an integral to its measure ring and the comparison of the two round trips.
+Spitters~\cite{spitters-choice} develops integration on $f$-algebras without choice, including $L^0$, $L^2$ and a Radon--Nikodym theorem.
+We borrow from him the idea of comparing Lebesgue spaces inside $L^0$, and the pseudometrics defining convergence in measure.
+Our setting differs in that we assume no multiplication and no unit, our functional calculus produces elements of a full integration space itself rather than of an extension, and we treat all exponents, including $p = \infty$, and duality.
+Coquand and Spitters~\cite{coquand-spitters-val} and Vickers~\cite{vickers-integrals} relate integrals to valuations on locales; we do not pursue this connection here.
+
+\subsection{Conventions}
+
+We work constructively without countable or dependent choice.
+All results hold in the internal logic of an elementary topos with natural numbers object.
+Real numbers are Dedekind reals.
+Completions are formed with Cauchy filters rather than Cauchy sequences, since without countable choice the two may differ.
+So, a metric space is complete if every Cauchy filter converges to a unique point.
+An increasing bounded net of reals has a supremum only as a lower real, which need not be located.
+For reals $x$ and $y$, the statement $x \le y$ is equivalent to $\neg(y < x)$, so it is $\neg\neg$-stable.
+Hence, when the goal is an inequality between reals, we may argue by case distinctions such as $x \le 0 \vee x \ge 0$, which are not constructively valid in general, but whose double negations are.
+
+% TODO: outline of the paper, once the section structure is fixed.
+
+\section{Integrals and measures}
+
+In this section, we define integration spaces and compare them to measure rings as defined in Coquand and Palmgren~\cite{coquand-palmgren}.
+In particular, we show that measure rings form a coreflective subcategory of integration spaces.
+
+\subsection{Integration spaces}
+
+In this subsection, we define integration spaces and their completion.
+
+\begin{defn}
+An \emph{$\ell$-group} (lattice-ordered group) is an abelian group $A$ with a partial order that makes $A$ a lattice and is translation invariant: $a\le b$ implies $a+c\le b+c$.
+A \emph{Riesz space} is a divisible $\ell$-group.
+A \emph{Riesz homomorphism} is a group homomorphism that preserves lattice operations.
+\end{defn}
+
+\begin{remark}
+An $\ell$-group is always torsion-free.
+It follows that a Riesz space is a rational vector space.
+Riesz spaces are usually defined as real vector spaces, but for our purposes the rational structure is enough.
+\end{remark}
+
+\begin{notation}
+In an $\ell$-group $A$, the \emph{positive cone} is $A^+=\{a\in A: a\ge0\}$.
+For $a\in A$ we write $a^+=a\vee0$, $a^-=(-a)\vee0$, and $|a|=a\vee(-a)$.
+Elements $a,b$ are \emph{disjoint}, written $a\perp b$, if $|a|\wedge|b|=0$.
+\end{notation}
+
+We freely use the standard properties of $\ell$-groups:
+\begin{lem}[lgroup]
+The following hold in every $\ell$-group:
+\begin{enumerate}
+\item $a=a^+-a^-$.
+\item $a^+ \wedge a^- = 0$.
+\item $(a \wedge b) + c = (a + c) \wedge (b + c)$.
+\item If $a,b,c \geq 0$, then $a \wedge (b + c) \leq a \wedge b + a \wedge c$.
+\item \label{it:join} $| a \vee b - c \vee d | \leq | a - c | + | b - d |$.
+\item $|a| - |b| \leq |a - b|$.
+\item $(a \vee b) \wedge c = (a \wedge c) \vee (b \wedge c)$.
+\item \label{it:join-comm} $2(a \vee b) = (2a) \vee (2b)$.
+\item \label{it:modular} $a + b = a \vee b + a \wedge b$.
+\item $|a| \ge 0$.
+\item \label{it:symm-diff} If $a \wedge b = 0$, then $|a - b| = a \vee b = a + b$.
+\item \label{it:sum-abs} If $|a| \wedge |b| = 0$, then $|a + b| = |a| \vee |b| = |a| + |b|$.
+\item \label{it:int-abs} For any integer $n$, $|na| = |n||a|$.
+\item \label{it:int-disjoint} For all integers $n,m \ge 0$, if $a \wedge b = 0$, then $na \wedge mb = 0$.
+\end{enumerate}
+\end{lem}
+
+We also need the following standard properties of Riesz spaces:
+
+\begin{lem}[riesz]
+For all Riesz spaces $L,L'$, the following hold:
+\begin{enumerate}
+\item $a \vee b = \tfrac12 \bigl( a + b + |a - b| \bigr)$ for all $a,b \in L$.
+\item If $f : L \to L'$ is an additive map that preserves $|-|$, then $f$ is a Riesz homomorphism.
+\item $|qa| = |q||a|$ for all $q \in \mathbb{Q}$ and $a \in L$.
+\item For all $q,r \in \mathbb{Q}_{\ge 0}$ and $a,b \in L$, if $a \wedge b = 0$, then $qa \wedge rb = 0$.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+The first property follows from \rlem{lgroup}.\eqref{it:join-comm}:
+\[ a + b + |a - b| = (2a) \vee (2b) = 2(a \vee b). \]
+The second property follows from the first one and identity $a \wedge b = -(-a \vee -b)$.
+The last two follow from \rlem{lgroup}.\eqref{it:int-abs} and \eqref{it:int-disjoint}.
+\end{proof}
+
+To develop integration theory on a Riesz space, we need to introduce an additional operation on it, called \emph{truncation}:
+
+\begin{defn}
+A \emph{truncation} on a Riesz space $L$ is a function $\tau : L \to L$ such that $\tau 0 = 0$ and
+\[
+\text{(T)}\qquad a\wedge\tau b\;\le\;\tau a\;\le\;a\qquad\text{for all }a,b\in L.
+\]
+A Riesz space with a truncation is called a \emph{$\tau$-Riesz space}.
+A \emph{$\tau$-Riesz homomorphism} is a Riesz homomorphism that commutes with $\tau$.
+\end{defn}
+
+Riesz spaces with a truncation were introduced by Ball~\cite{ball-truncated}, in a slightly different form.
+Ball defines the truncation only on the positive cone, as a map $L^+ \to L^+$, and imposes three axioms on it.
+The first, (T1), is our axiom (T) restricted to $a,b \in L^+$.
+We do not need the other two axioms yet.
+The following lemma shows that, apart from these additional axioms, the two approaches are equivalent:
+a truncation is determined by its restriction to $L^+$, and every map $L^+ \to L^+$ satisfying (T1) extends to a truncation.
+
+\begin{lem}[riesz-pos]
+Let $L$ be a $\tau$-Riesz space.
+\begin{enumerate}
+\item $\tau a \ge 0$ for $a \ge 0$, and $\tau a = a$ for $a \le 0$.
+\item $\tau a = \tau(a^+) - a^-$ for all $a \in L$.
+\item \label{it:riesz-hom} A Riesz homomorphism $\varphi \colon L \to L'$ into a $\tau$-Riesz space $L'$ commutes with $\tau$ if and only if $\varphi(\tau a) = \tau(\varphi a)$ for all $a \ge 0$.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+(1) If $a \ge 0$, then $\tau a \ge a \wedge \tau 0 \ge 0$.
+If $a \le 0$, then $a = a \wedge \tau 0 \le \tau a \le a$.
+
+(2) By (1), $0 \le \tau(a^+) \le a^+$.
+Applying (T) to the pair $(a,a^+)$, we get
+\[ \tau a \ge a \wedge \tau(a^+) = a^+ \wedge (\tau(a^+) + a^-) - a^- \ge \tau(a^+) - a^-. \]
+For the converse inequality, let $y = \tau a + a^-$.
+By what we just proved and $\tau a \le a$, we have $\tau(a^+) \le y \le a^+$.
+Hence $0 \le y \le a^+$, and so $y \wedge a^- = 0$.
+Applying (T) to the pair $(y,a)$ and using $\tau a = y - a^- \le y$, we get $y - a^- = y \wedge \tau a \le \tau y$, that is, $y \le \tau y + a^-$.
+Since $0 \le \tau y \le y$ and $y \wedge a^- = 0$, we have $y = y \wedge (\tau y + a^-) \leq y \wedge \tau y + y \wedge a^- = \tau y$.
+Applying (T) to the pair $(a^+,y)$, we get $y = a^+ \wedge y = a^+ \wedge \tau y \le \tau(a^+)$.
+Hence $\tau a = y - a^- \le \tau(a^+) - a^-$.
+
+(3) One direction is trivial.
+Conversely, a Riesz homomorphism preserves $(-)^+$ and $(-)^-$, so by (2),
+\[ \varphi(\tau a) = \varphi(\tau(a^+)) - \varphi(a^-) = \tau((\varphi a)^+) - (\varphi a)^- = \tau(\varphi a). \]
+\end{proof}
+
+We record some basic properties of $\tau$ for later:
+
+\begin{lem}[tau]
+Let $L$ be a $\tau$-Riesz space.
+\begin{enumerate}
+\item \label{it:tau-mono} $\tau$ is monotone: $a \leq b$ implies $\tau a \leq \tau b$.
+\item \label{it:tau-idemp} $\tau$ is idempotent: $\tau \tau a = \tau a$.
+\item \label{it:tau-vee} $\tau$ commutes with joins: $\tau(a \vee b) = \tau a \vee \tau b$.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+\eqref{it:tau-mono} If $a \leq b$, then $\tau a \leq b \wedge \tau a \leq \tau b$.
+
+\eqref{it:tau-idemp} Applying (T) to the pair $(\tau a, a)$, we get $\tau a \leq \tau a \wedge \tau a \leq \tau \tau a \leq \tau a$.
+
+\eqref{it:tau-vee} By distributivity and (T),
+\[ \tau(a \vee b) = \tau(a \vee b) \wedge (a \vee b) = (\tau(a \vee b) \wedge a) \vee (\tau(a \vee b) \wedge b) \leq \tau a \vee \tau b. \]
+The other inequality follows from \eqref{it:tau-mono}.
+\end{proof}
+
+\begin{notation}
+For $q \in \mathbb{Q}_{>0}$, define the \emph{truncation at level $q$} by $\tau_q a = q\,\tau(a/q)$.
+\end{notation}
+
+The following lemma proves a Lipschitz property of $\tau$ and $\tau_c$:
+
+\begin{lem}[tau-lipschitz]
+Let $L$ be a $\tau$-Riesz space.
+Then $|\tau a - \tau b| \leq |a-b|$ for $a,b\in L$.
+More generally, $|\tau_q a - \tau_q b| \leq |a-b|$ for every $q > 0$.
+\end{lem}
+\begin{proof}
+From (T), we get $a-\tau a\le a-a\wedge\tau b=(a-\tau b)^+$.
+Now, let $c\le a$. Then $c-\tau c\le(c-\tau a)^+\le(a-\tau a)^+=a-\tau a$.
+Hence, $\tau a-\tau c\le a-c$.
+
+Take $c=a\wedge b$ and use $\tau c\le\tau b$:
+\[\tau a-\tau b\le\tau a-\tau(a\wedge b)\le a-a\wedge b=(a-b)^+.\]
+By symmetry, $|\tau a-\tau b|\le|a-b|$.
+
+For $q > 0$, we have $| \tau_q a - \tau_q b | = q | \tau(a/q) - \tau(b/q) | \leq q | a/q - b/q | = | a - b|$.
+\end{proof}
+
+We are now ready to define the central notion of this paper:
+
+\begin{defn}
+An \emph{integration space} is a pair $(L,I)$ where $L$ is a $\tau$-Riesz space and $I\colon L \to \mathbb{R}$ is additive and positive, that is, $I(f+g) = I(f) + I(g)$, and $f \ge 0$ implies $If \ge 0$.
+The integration space is \emph{regular} if, for every $f\ge0$,
+\begin{enumerate}
+\item[(R1)] For every $\varepsilon > 0$, there exists $\delta > 0$ such that $I(\tau_\delta f) < \varepsilon$.
+\item[(R2)] For every $\varepsilon > 0$, there exists $M > 0$ such that $I(f) < I(\tau_M f) + \varepsilon$.
+\end{enumerate}
+\end{defn}
+
+For an integration space $(L,I)$, we define its \emph{$\Lone$-seminorm} as $\norm f = I|f|$.
+We say that $(L,I)$ is \emph{complete} if $L$ is complete in this seminorm.
+We denote the completion of $L$ by $\Lone(I)$.
+
+\begin{prop}
+Let $(L,I)$ be an integration space and let $\Lone(I)$ be the completion of $L$ with respect to $\norm{\cdot}$.
+Then the operations of $L$ and the functional $I$ extend uniquely to operations on $\Lone(I)$, which makes $\Lone(I)$ into a complete integration space.
+If $(L,I)$ is regular, then so is $\Lone(I)$.
+\end{prop}
+\begin{proof}
+The $\tau$-Riesz space operations are $1$-Lipschitz for $\norm{\cdot}$.
+For joins, this follows from \rlem{lgroup}.\eqref{it:join} and positivity of $I$.
+For meets, this follows from the fact that they are expressible in terms of joins: $f \wedge g = - (-f \vee -g)$.
+Similarly, $\tau$ is $1$-Lipschitz by \rlem{tau-lipschitz}.
+Finally, the integral is also $1$-Lipschitz: $|If-Ig| = \norm{f-g}$.
+Thus, all operations are uniformly continuous and extend to the completion.
+The Riesz-space axioms, $\tau0=0$ and (T) are equations or inequalities between continuous operations.
+Since they hold on the dense image of $L$, they also hold on the whole space $\Lone(I)$.
+
+Let us prove regularity.
+Any $f \in \Lone(I)$, $f \geq 0$ can be approximated by an element of $g \in L$ such that $\norm{f - g} \leq \varepsilon/4$.
+Then we have $\norm{f - |g|} = \norm{|f| - |g|} \leq \norm{f - g} \leq \varepsilon/4$.
+By (R1), there exists $\delta > 0$ such that $I(\tau_\delta |g|) < \varepsilon/2$.
+Now, $I(\tau_\delta f) - I(\tau_\delta |g|) \leq \norm{\tau_\delta f - \tau_\delta |g|} \leq \norm{f - |g|} \leq \varepsilon/4$.
+It follows that $I(\tau_\delta f) < \varepsilon$.
+
+By (R2), there exists $M > 0$ such that $I(|g|) < I(\tau_M |g|) + \varepsilon/2$.
+It follows that $I(f) \leq I(|g|) + \varepsilon/4 < I(\tau_M |g|) + \varepsilon/2 + \varepsilon/4 \leq I(\tau_M f) + \varepsilon$.
+\end{proof}
+
+\begin{notation}
+We denote the extension of $I : L \to \mathbb{R}$ to $L^1(I)$ by $\int : L^1(I) \to \mathbb{R}$.
+\end{notation}
+
+\subsection{Measure rings}
+
+A measure ring is a constructive replacement of a measure space.
+They were introduced by Coquand and Palmgren~\cite{coquand-palmgren}.
+Here, we recall their definition and construct the space of simple functions, which gives us our first example of an integration space.
+
+\begin{defn}
+A \emph{Boolean ring} is a ring $B$, possibly without a unit, such that $a^2 = a$ for every $a \in B$.
+A \emph{measure ring} $(B,\mu)$ is a Boolean ring $B$ together with a map $\mu : B \to \mathbb{R}_{\geq 0}$ such that:
+\begin{itemize}
+\item $\mu(0)=0$.
+\item $\mu(a + b)=\mu(a)+\mu(b)$ whenever $ab=0$.
+\end{itemize}
+\end{defn}
+
+A Boolean ring $B$ is a lattice with $a \vee b = a + b + ab$, $a \wedge b = a b$, and the smallest element $0$.
+Moreover, for every $a,b \in B$, we have a \emph{relative complement} of $b$ in $a$:
+it is an element $a \setminus b$ such that $(a \setminus b) \wedge b = 0$ and $(a \setminus b) \vee (a \wedge b) = a$.
+In a Boolean ring, $a \setminus b$ can be defined as $a + ab$.
+Conversely, every lattice with the smallest element and relative complements is a Boolean ring.
+Ring operations are defined as follows: $ab = a \wedge b$ and $a + b = (a \setminus b) \vee (b \setminus a)$.
+
+A measure ring is a pseudometric space with $d(a,b) = \mu(a+b)$.
+We say that $(B,\mu)$ is \emph{complete} if it is complete under this metric.
+Ring operations and $\mu$ are uniformly continuous, which means that they extend to the completion, making it a complete measure ring.
+
+\begin{remark}
+We do not require that $\mu(a)=0$ implies $a=0$ in a measure ring, so we get only a pseudometric space.
+\end{remark}
+
+Now, we define the set of simple functions, which we later make into a $\tau$-Riesz space.
+
+\begin{defn}
+A \emph{simple function} on $B$ is a finite formal sum $\sum_iv_i[a_i]$ with $v_i \in \mathbb{Q}$ and $a_i \in B$.
+The family $(a_i)$ is arbitrary; it need not be disjoint.
+Formal sums are identified along the equivalence relation generated by permutations of the terms and by the following moves:
+\begin{itemize}
+\item $0[a]\sim\text{(no term)}$.
+\item $v[0]\sim\text{(no term)}$.
+\item $u[a]+v[a]\sim(u+v)[a]$.
+\item $v[a\vee b]+v[a\wedge b]\sim v[a]+v[b]$.
+\end{itemize}
+We write $\Simp(B)$ for the set of simple functions.
+Addition is concatenation of formal sums, so $\Simp(B)$ is an abelian group.
+\end{defn}
+
+\begin{lem}[reduced]
+Let $B$ a Boolean ring.
+\begin{enumerate}
+\item \label{it:red} Every element of $\Simp(B)$ is represented by a sum $\sum_iv_i[a_i]$ over a pairwise disjoint family.
+Finitely many elements can be represented over one common disjoint family.
+\item \label{it:cmp} Two sums over disjoint families represent the same element if and only if they have a common disjoint refinement on which their coefficients agree, up to terms with $v=0$ or $a=0$.
+\item \label{it:ext} Let $M$ be an abelian group, and let $h\colon V\times B\to M$ satisfy $h(0,a)=0$, $h(v,0)=0$, $h(u,a)+h(v,a)=h(u+v,a)$, and $h(v,a\vee b)+h(v,a\wedge b)=h(v,a)+h(v,b)$.
+Then $\sum_iv_i[a_i]\mapsto\sum_ih(v_i,a_i)$ is a well-defined group homomorphism $\Simp(B)\to M$.
+It is the unique homomorphism with $v[a]\mapsto h(v,a)$.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+\eqref{it:red} Add the terms one at a time.
+If $(c_j)$ is disjoint, the moves give
+\[v[a]+\sum_jw_j[c_j]\sim v\Bigl[a + a \sum_j c_j\Bigr]+\sum_j(v+w_j)[ac_j]+\sum_jw_j[c_j + c_j a],\]
+and the family on the right is again disjoint.
+For several elements, reduce their concatenation and keep track of the coefficients of each element separately.
+
+\eqref{it:cmp} Each move can be traced on reduced forms, and two reduced forms of the same element have a common disjoint refinement.
+
+\eqref{it:ext} The map respects every move by the assumptions on $h$.
+It respects permutations because $M$ is abelian.
+Uniqueness holds because every element is a sum of one-term elements.
+\end{proof}
+
+On a common disjoint representative, the lattice operations of $\Simp(B)$ are computed coefficientwise.
+Truncation is defined coefficientwise by $r \mapsto r \wedge 1$.
+By \rlem{reduced}.\eqref{it:cmp}, these operations satisfy properties of a $\tau$-Riesz space.
+
+If $(B,\mu)$ is a measure ring, define $I(\sum_i r_i[a_i]) = \sum_i r_i \mu(a_i)$.
+This is well defined by \rlem{reduced}.\eqref{it:ext}, since $\mu(a\vee b)+\mu(a\wedge b)=\mu(a)+\mu(b)$.
+Clearly, the integral is linear and positive.
+Thus, we get an integration space $(\Simp(B),I)$.
+This integration space is always regular because $I(\tau_\delta s) \leq \delta \sum_i \mu(a_i)$, and because $\tau_M s = s$ once $M \ge \max_i r_i$ (for $s = \sum_i r_i [a_i]$).
+
+\begin{example}[lebesgue]
+Let $B$ be the set of finite unions of half-open intervals $[p,q)$ with rational endpoints.
+It is a measure ring with $\mu$ given by length.
+Then $\Lone(S(B,\mu))$ is the space of Lebesgue integrable functions.
+\end{example}
+
+\subsection{From integrals to measures}
+
+In the previous subsection, we saw how to construct an integration space from a measure ring.
+Here, we give the opposite construction.
+
+\begin{defn}
+An element $e$ of a $\tau$-Riesz space $L$ is called \emph{Boolean} if $\tau(2e) = e$.
+We write $\Char(L)$ for the set of Boolean elements.
+\end{defn}
+
+To study properties of Boolean elements, it is convenient to define the unit cone and prove its basic properties first.
+
+\begin{notation}
+The \emph{unit cone} $U$ of a $\tau$-Riesz space $L$ is the set of $a \geq 0$ such that $\tau a = a$.
+\end{notation}
+
+\begin{lem}[cone]
+Let $L$ be a $\tau$-Riesz space.
+\begin{enumerate}
+\item \label{it:cone-down} The unit cone $U$ is downward closed on $L^+$.
+\item \label{it:cone-join} The unit cone $U$ is closed under joins.
+\item \label{it:cone-im} The unit cone is the image of $L^+$ under $\tau$: $U = \tau(L^+)$.
+\item \label{it:cone-max} For $a \ge 0$, $\tau a$ is the greatest element of $U$ below $a$.
+\item \label{it:cone-bool} Boolean elements belong to $U$.
+\item \label{it:cone-full} If $b$ is Boolean and $a \in U$, then $b \wedge (a - b)^+ = 0$.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+\eqref{it:cone-down} If $0 \le a \le b \in U$, then (T) applied to $(a,b)$ gives $a = a \wedge \tau b \le \tau a \le a$.
+
+\eqref{it:cone-join} This follows from \rlem{tau}.\eqref{it:tau-vee}.
+
+\eqref{it:cone-im} This follows from the facts that $\tau$ is idempotent and $\tau a \geq 0$ for $a \geq 0$.
+
+\eqref{it:cone-max} Let $x \in U$ with $x \le a$. Then $x = a \wedge \tau x \le \tau a$ by (T).
+
+\eqref{it:cone-bool} By \eqref{it:cone-im}, it is enough to show that Boolean elements are nonnegative.
+If $e$ is Boolean, then $e = \tau(2e) \leq 2e$, which imples $0 \leq e$.
+
+\eqref{it:cone-full}
+Let $z = b \wedge (a - b)^+$.
+Then $z \ge 0$ and $b + z \le b + (a - b)^+ = a \vee b$.
+By \eqref{it:cone-join}, we have $a \vee b \in U$.
+By \eqref{it:cone-down}, we also have $b + z \in U$.
+Since $b + z \le 2b$, \eqref{it:cone-max} implies that $b + z \leq \tau (2b) = b$, so $z = 0$.
+\end{proof}
+
+\begin{prop}
+$\Char(L)$ is a sublattice of $L^+$ that contains $0$ and has relative complements.
+Hence, it is a Boolean ring with $a b = a \wedge b$ and $a + b = |a - b|$.
+\end{prop}
+\begin{proof}
+Let $a,b$ be Boolean elements.
+We need to show that $a \wedge b$ and $a \vee b$ are also Boolean.
+For meets, note that $a \wedge b \in U$, so $a \wedge b = \tau(a \wedge b) \le \tau(2(a \wedge b)) \le \tau(2a) \wedge \tau(2b) = a \wedge b$.
+For joins, by \rlem{lgroup}.\eqref{it:join-comm} and \rlem{tau}.\eqref{it:tau-vee}, we have $\tau(2(a \vee b)) = \tau ((2a) \vee (2b)) = \tau(2a) \vee \tau(2b) = a \vee b$.
+
+Now, we show that $c = a - a \wedge b = (a - b)^+$ is the relative complement of $b$ in $a$.
+By \rlem{cone}.\eqref{it:cone-full}, we know that $b \wedge c = 0$.
+By \rlem{lgroup}.\eqref{it:modular}, we get $c \vee (a \wedge b) = c + a \wedge b = a$.
+Thus, $c$ is indeed a relative complement of $b$ in $a$.
+So, it is enough to show that $c$ is Boolean.
+Since $c \le a$ and $a \in U$, so $\tau(2c) \ge \tau c = c$.
+In the other direction,
+\[\tau(2c) \le 2c \wedge \tau(2a) = 2c \wedge a = (2c \wedge c) \vee (2c \wedge a \wedge b) \leq c. \]
+
+A distributive lattice with $0$ and relative complements is Boolean ring with $a + b = (a \setminus b) \vee (b \setminus a)$, which gives us the required formula for addition:
+\[ a + b = (a - b)^+ \vee (b - a)^+ = |a - b|. \]
+\end{proof}
+
+If $(L,I)$ is an integration space, then we can define $\mu : \Char(L) \to \mathbb{R}$ as the restriction of $I$ to $\Char(L)$.
+This gives us a measure ring:
+
+\begin{prop}[int-char]
+For $(L,I)$ an integration space, $(\Char(L),\mu)$ is a measure ring.
+As a pseudometric space, $(\Char(L),\mu)$ embeds isometrically into $(L,I)$.
+If $(L,I)$ is complete, then so is $(\Char(L),\mu)$.
+\end{prop}
+\begin{proof}
+The only non-trivial property of measure rings is $\mu(a + b) = \mu(a) + \mu(b)$ for disjoint $a,b$.
+This follows from linearity of $I$ and \rlem{lgroup}.\eqref{it:symm-diff}.
+
+In $(\Char(L),\mu)$, we have $d(a,b) = \mu(a+b) = I(|a-b|) = \norm{a - b}$, so the inclusion of $\Char(L)$ into $L$ is indeed an isometry.
+Finally, $\Char(L)$ is a closed subspace of $L$ since $\Char(L) = \{ a \in L^+ \mid \tau(2a) = a \}$.
+Thus, if $(L,I)$ is complete, then so is $(\Char(L),\mu)$ as a closed subspace.
+\end{proof}
+
+Let $\Lone(I)$ be a complete integration space.
+We can construct the corresponding measure ring $\Char(I)$ and then get a complete integration space $\Lone(\Simp(\Char(I)))$.
+The following proposition shows that this space embeds isometrically into the original space $\Lone(I)$.
+Classically, these spaces are isomorphic if $\Lone(I)$ is regular, but constructively we know this only in special cases.
+
+\begin{lem}[tau-simple]
+Let $L$ be a $\tau$-Riesz space, let $e_1, \ldots, e_k$ be pairwise disjoint Boolean elements of $L$, and let $r_1, \ldots, r_k \ge 0$.
+Then
+\[ \tau \Bigl(\sum_i r_i e_i \Bigr) = \sum_i (r_i \wedge 1) e_i. \]
+\end{lem}
+\begin{proof}
+The elements $r_ie_i$ are pairwise disjoint by \rlem{riesz}, so their sum is their join.
+Since $\tau$ preserves binary joins by \rlem{tau}.\eqref{it:tau-vee}, it is enough to show that $\tau(re) = (r \wedge 1) e$.
+
+If $r \leq 1$, then $re \leq e \in U$, so $re \in U$ and $\tau(re) = re = (r \wedge 1) e$.
+Suppose $r \geq 1$. Monotonicity gives $e = \tau e \le \tau(re)$.
+By \rlem{cone}.\eqref{it:cone-full}, $e \wedge (y - e)^+ = 0$ for every $y \in U$.
+Taking $y = \tau(re)$, we get $e \wedge (\tau(re) - e) = 0$.
+On the other hand, $\tau(re) - e\le re - e = (r - 1) e$.
+By \rlem{riesz}, $\tau(re)-e = ((r - 1) e) \wedge (\tau(re) - e) = 0$.
+Thus, $\tau(re) = e = (r \wedge 1) e$.
+\end{proof}
+
+\begin{prop}[counit]
+Let $(L,I)$ be an integration space.
+The map
+\begin{align*}
+& \Phi : \Simp(\Char(I)) \to L \\
+& \Phi\bigl(\sum_i r_i[e_i] \bigr) = \sum_ir_ie_i
+\end{align*}
+is a well-defined isometric $\tau$-Riesz homomorphism that preserves the integral.
+
+If $(L,I)$ is complete, then $\Phi$ is injective and extends to an injective isometric $\tau$-Riesz homomorphism $\overline{\Phi} : \Lone(\Simp(\Char(I))) \to L$ that preserves the integral.
+\end{prop}
+\begin{proof}
+This map is well defined by \rlem{reduced}.\eqref{it:ext} and \rlem{lgroup}.\eqref{it:modular}.
+To prove that it is a Riesz homomorphism, it is enough to show $\Phi(|s|) = |\Phi(s)|$ by \rlem{riesz}.
+We can choose a representation $s = \sum_i r_i[e_i]$ so that $e_i$ are pairwise disjoint.
+Then $|s| = \sum_i |r_i|[e_i]$ and $\Phi(|s|) = |\Phi(s)|$ by \rlem{lgroup}.\eqref{it:sum-abs} and \rlem{riesz}.
+
+To prove that $\Phi(\tau s) = \tau(\Phi(s))$, we can assume that $s \geq 0$ by \rlem{riesz-pos}.\eqref{it:riesz-hom}.
+Thus, we can choose a representation $s = \sum_i r_i[e_i]$ such that $e_i$ are pairwise disjoint and $r_i \geq 0$.
+Now, the claim follows from \rlem{tau-simple}.
+
+Clearly, $\Phi$ preserves the integral.
+For the isometry,
+\[ \norm{\Phi(s)} = I\Bigl|\sum_ir_ie_i\Bigr| = I\Bigl(\sum_i|r_i|e_i\Bigr) = \sum_i|r_i| \mu(e_i) = \norm s. \]
+
+Now, suppose that $(L,I)$ is complete.
+To prove that a Riesz-homomorphism $\Phi$ is injective, it is enough to show that $\Phi(s) = 0$ implies $s = 0$ for $s \geq 0$.
+So, choose a representation $s = \sum_i r_i[e_i]$ such that $e_i$ are pairwise disjoint and $r_i \geq 0$.
+Then $\Phi(s) = 0$ implies that either $r_i = 0$ or $I(e_i) = 0$ for all $i$.
+Since $(L,I)$ is complete, $I(e_i) = 0$ implies $e_i = 0$, so we get $r_i[e_i] = 0$ in either case.
+Thus, $s = 0$.
+
+Finally, $\Phi$ extends to $\overline{\Phi}$ with the required properties by the universal proeprty of the completion.
+\end{proof}
+
+Now, we compare a measure ring $B$ with $\Char(\Simp(B))$ and $\Char(L^1(\Simp(B)))$.
+To do this, we need a few lemmas.
+
+\begin{lem}[rounding]
+Let $B$ be a Boolean ring and $s \in \Simp(B)$.
+Then there is $a \in B$ with $\bigl|[a]-s\bigr|=\bigl|\tau(2s)-s\bigr|$.
+\end{lem}
+\begin{proof}
+Write $s=\sum_ir_i[a_i]$ over a disjoint family.
+Let $\chi(r)=1$ if $r>\tfrac12$ and $\chi(r)=0$ if $r\le\tfrac12$.
+Put $a=\bigvee_{r_i>1/2}a_i$, so that $[a]=\sum_i\chi(r_i)[a_i]$.
+All operations are coefficientwise, so it suffices that $|\chi(r)-r|=|(2r\wedge1)-r|$ for every rational $r$.
+If $r\le\tfrac12$, both sides are $|r|$.
+If $r>\tfrac12$, both sides are $|1-r|$.
+\end{proof}
+
+\begin{lem}[defect]
+Let $L$ be a $\tau$-Riesz space, $e\in\Char(L)$ and $x\in L$.
+Then $|\tau(2x)-x| \leq 3|x-e|$.
+\end{lem}
+\begin{proof}
+Since $\tau(2e)=e$, \rlem{tau-lipschitz} gives $|\tau(2x)-x| \le |\tau(2x)-\tau(2e)| + |e-x| \le |2x-2e|+|x-e| = 3|x-e|$.
+\end{proof}
+
+Now, we can show that $B$ is isomorphic to $\Char(\Simp(B))$:
+
+\begin{prop}[meas-int]
+Let $(B,\mu)$ be a measure ring, not necessarily complete.
+Then $\eta : B \to \Char(\Simp(B))$, $\eta(a) = [a]$ is an isomorphism of measure rings.
+\end{prop}
+\begin{proof}
+It is clear that $[a]$ is Boolean and that $\eta$ preserves the measure.
+We prove that $\eta$ is a ring homomorphism.
+For every $a,b \in B$, we have $[a] + [b] = |[a] - [b]| = |[a \setminus b| - [b \setminus a]| = [a \setminus b] + [b \setminus a] = [(a \setminus b) \vee (b \setminus a)] = [a + b]$
+and $[a] [b] = [a] \wedge [b] = ([ab] + [a \setminus b]) \wedge ([ab] + [b \setminus a]) = [ab]$.
+
+Injectivity of $\eta$ follows from \rlem{reduced}.\eqref{it:cmp}: if $[a] = 0$, then $a = 0$.
+Surjectivity follows from \rlem{rounding}: for $s \in \Char(\Simp(B))$, we have $a$ with $|[a]-s| = 0$, so $[a]=e$.
+\end{proof}
+
+Let $f : L \to L'$ be a $\tau$-Riesz homomorphism.
+Then it restricts to a map $\Char(f) : \Char(L) \to \Char(L')$.
+This map is a ring homomorphism since the ring operations are expressed in terms of Riesz operations.
+If $L$ and $L'$ are intergration spaces and $f$ preserves the integral, then $\Char(f)$ preserves the measure since it is simply a restriction of the integral.
+
+Now, given a complete measure ring $(B,\mu)$, we can define $\overline{\eta} : B \to \Char(\Lone(\Simp(B)))$
+as the composite of $\eta : B \to \Char(\Simp(B))$ and the map $\Char(\Simp(B)) \to \Char(\Lone(\Simp(B)))$ induced by the completion.
+The following proposition is a version of \rprop{meas-int} for complete measure rings that shows that $\overline{\eta}$ is an isomorphism:
+
+\begin{prop}[comp-meas-int]
+Let $(B,\mu)$ be a complete measure ring.
+Then $\overline{\eta}$ is an isomorphism between $B$ and $\Char(\Lone(\Simp(B)))$.
+\end{prop}
+\begin{proof}
+This map is a measure-preserving ring homomorphism, so it is enough to show that it is injective and surjective.
+We verify injectivity first.
+If $\overline{\eta}(a) = 0$, then $\mu(a) = \int \overline{\eta}(a) = 0$.
+Since $B$ is complete, this implies that $a = 0$.
+
+To prove surjectivity, it is enough to show that the image of $\overline{\eta}$ is dense since $B$ is complete.
+Let $e \in \Char(\Lone(\Simp(B)))$ and $\varepsilon > 0$.
+Since $\Simp(B)$ is dense in $\Lone(\Simp(B))$, there exists $s \in \Simp(B)$ with $\norm{s-e} < \varepsilon/4$.
+By \rlem{rounding}, there exists $a \in S$ such that $\norm{\overline{\eta}(a) - s} = \norm{[a] - s} = \norm{\tau(2s) - s}$.
+By \rlem{defect}, $\norm{\tau(2s) - s} \leq 3|s-e|$.
+Adding $\norm{s - e}$, we get $\norm{\overline{\eta}(a) - e} \leq \norm{\overline{\eta}(a) - s} + \norm{s - e} \leq 4 \norm{s - e} < \varepsilon$.
+\end{proof}
+
+\subsection{Comparison of categories}
+
+In this subsection, we discuss the relationship between categories of measure rings and integration spaces.
+
+\begin{defn}
+We use the following categories.
+\begin{itemize}
+\item $\mathbf{MR}$: the category of measure rings and measure-preserving ring homomorphisms.
+\item $\mathbf{CMR}$: the full subcategory of $\mathbf{MR}$ of complete measure rings.
+\item $\mathbf{IS}$: the category of integration spaces and integral-preserving $\tau$-Riesz homomorphisms.
+\item $\mathbf{CIS}$: the full subcategory of $\mathbf{IS}$ of \emph{complete} integration spaces.
+\item $\mathbf{IS}_\mathrm{reg}$: the full subcategory of $\mathbf{IS}$ of regular integration spaces.
+\item $\mathbf{CIS}_\mathrm{reg}$: the intersection of $\mathbf{CIS}$ and $\mathbf{IS}_\mathrm{reg}$.
+\end{itemize}
+\end{defn}
+
+We already saw before \rprop{comp-meas-int} that $\Char$ is a functor $\mathbf{IS} \to \mathbf{MR}$.
+Similarly, $\Simp$ is a functor $\mathbf{MR} \to \mathbf{IS}$ given by $\Simp(f)(\sum_i r_i[a_i]) = \sum_i r_i[f(a_i)]$.
+The following proposition shows that these functors are adjoint and that $\Simp$ is fully faithful:
+
+\begin{prop}
+The functor $\Simp : \mathbf{MR} \to \mathbf{IS}$ is fully faithful and left adjoint to $\Char : \mathbf{IS} \to \mathbf{MR}$.
+The unit of the adjunction is $\eta$ from \rprop{meas-int}.
+The counit of the adjunction is $\Phi$ from \rprop{counit}.
+\end{prop}
+\begin{proof}
+It is straightforward to check that $\eta$ and $\Phi$ are natural and that the triangle identities hold.
+Since the unit $\eta$ is an isomorphism by \rprop{meas-int}, the left adjoint $\Simp$ is fully faithful.
+\end{proof}
+
+By \rprop{int-char}, $\Char$ restricts to a functor $\Char : \mathbf{CIS} \to \mathbf{CMR}$.
+The following proposition shows that it is still a right adjoint and its left adjoint is still fully faithful:
+
+\begin{prop}
+The functor $\Lone \circ \Simp : \mathbf{CMR} \to \mathbf{CIS}$ is fully faithful and left adjoint to $\Char : \mathbf{CIS} \to \mathbf{CMR}$.
+The unit of the adjunction is $\overline{\eta}$ from \rprop{comp-meas-int}.
+The counit of the adjunction is $\overline{\Phi}$ from \rprop{counit}.
+\end{prop}
+\begin{proof}
+The naturality of $\overline{\eta}$ and $\overline{\Phi}$ as well as triangle identities for them follow from the corresponding properties of $\eta$ and $\Phi$.
+Since the unit $\overline{\eta}$ is an isomorphism by \rprop{comp-meas-int}, the left adjoint $\Lone \circ \Simp$ is fully faithful.
+\end{proof}
+
+Since $\Simp(B)$ is always regular, the adjunction $\Simp \dashv \Char$ restricts to an adjunction between $\mathbf{MR}$ and $\mathbf{IS}_\mathrm{reg}$.
+Since the completion preserves regularity, the adjunction $\Lone \circ \Simp \dashv \Char$ restricts to an adjunction between $\mathbf{CMR}$ and $\mathbf{CIS}_\mathrm{reg}$.
+We record this fact as a corollary:
+
+\begin{cor}[meas-int]
+The category $\mathbf{CMR}$ is equivalent to a full coreflective subcategory of $\mathbf{CIS}_\mathrm{reg}$.
+\end{cor}
+
+We will later see that the regularity condition is necessary to further develop the integration theory,
+so $\mathbf{CIS}_\mathrm{reg}$ seems to be the correct category in which to do this.
+Classically, $\mathbf{CMR}$ is equivalent to $\mathbf{CIS}_\mathrm{reg}$, which shows that we do not lose anything working classically with measure instead of integrals.
+Constructively, we can prove only a weaker \rcor{meas-int}, which shows that integration is more fundamental than measure from constructive standpoint.
+In the next section, we construct the fundamental example of integration spaces, namely Haar integrals.
+We do not know whether they belong to the full subcategory corresponding to $\mathbf{CMR}$ constructively.
+This again shows that we do need to work with integrals rather than measures.
+
+\section{Haar integral}
+
+\section{Functional calculus}
+
+\section{$L^p$ spaces}
+
+\section{$L^0$ space}
+
+\section{Duality}
+
+\bibliographystyle{amsplain}
+\bibliography{ref}
+
+\end{document}
