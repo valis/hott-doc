@@ -49,6 +49,8 @@
 \newcommand{\close}[1]{\mathrel{\approx_{#1}}}
 \newcommand{\Cc}{\mathrm{C}_c}
 \newcommand{\cbelow}{\mathrel{\prec\!\!\prec}}
+\newcommand{\Ideal}[1]{\langle #1\rangle}
+\newcommand{\Cz}{C_0^{\mathrm{lin}}}
 
 \DeclarePairedDelimiter\abs{\lvert}{\rvert}
 
@@ -198,6 +200,12 @@ The statement $x \le y$ is equivalent to $\neg(y < x)$, so it is $\neg\neg$-stab
 Hence, when the goal is an inequality or an equality between reals, we may argue by case distinctions such as $x \le 0 \vee x \ge 0$.
 
 % TODO: outline of the paper, once the section structure is fixed.
+
+\subsection{Use of AI}
+
+This paper was written in collaboration with the AI coding assistant Claude Code.
+This includes editorial assistance as well as substantive mathematical contributions.
+The author has checked all the results and takes full responsibility for the content of the paper.
 
 \section{Integrals and measures}
 
@@ -366,10 +374,10 @@ We are now ready to define the central notion of this paper:
 \begin{defn}
 An \emph{integration space} is a pair $(L,I)$ where $L$ is a $\tau$-Riesz space and $I\colon L \to \mathbb{R}$ is additive and positive, that is, $I(f+g) = I(f) + I(g)$, and $f \ge 0$ implies $If \ge 0$.
 The integration space is \emph{regular} if, for every $f\ge0$,
-\begin{enumerate}
-\item[(R1)] For every $\varepsilon > 0$, there exists $\delta > 0$ such that $I(\tau_\delta f) < \varepsilon$.
-\item[(R2)] For every $\varepsilon > 0$, there exists $M > 0$ such that $I(f) < I(\tau_M f) + \varepsilon$.
-\end{enumerate}
+\begin{itemize}
+\item[(R1)] \axitem{R1} For every $\varepsilon > 0$, there exists $\delta > 0$ such that $I(\tau_\delta f) < \varepsilon$.
+\item[(R2)] \axitem{R2} For every $\varepsilon > 0$, there exists $M > 0$ such that $I(f) < I(\tau_M f) + \varepsilon$.
+\end{itemize}
 \end{defn}
 
 For an integration space $(L,I)$, we define its \emph{$\Lone$-seminorm} as $\norm f = I|f|$.
@@ -395,11 +403,11 @@ Since they hold on the dense image of $L$, they also hold on the whole space $\L
 Let us prove regularity.
 Any $f \in \Lone(I)$, $f \geq 0$ can be approximated by an element $g \in L$ such that $\norm{f - g} \leq \varepsilon/4$.
 Then we have $\norm{f - |g|} = \norm{|f| - |g|} \leq \norm{f - g} \leq \varepsilon/4$.
-By (R1), there exists $\delta > 0$ such that $I(\tau_\delta |g|) < \varepsilon/2$.
+By \axref{R1}, there exists $\delta > 0$ such that $I(\tau_\delta |g|) < \varepsilon/2$.
 Now, $I(\tau_\delta f) - I(\tau_\delta |g|) \leq \norm{\tau_\delta f - \tau_\delta |g|} \leq \norm{f - |g|} \leq \varepsilon/4$.
 It follows that $I(\tau_\delta f) < \varepsilon$.
 
-By (R2), there exists $M > 0$ such that $I(|g|) < I(\tau_M |g|) + \varepsilon/2$.
+By \axref{R2}, there exists $M > 0$ such that $I(|g|) < I(\tau_M |g|) + \varepsilon/2$.
 It follows that $I(f) \leq I(|g|) + \varepsilon/4 < I(\tau_M |g|) + \varepsilon/2 + \varepsilon/4 \leq I(\tau_M f) + \varepsilon$.
 \end{proof}
 
@@ -1017,8 +1025,8 @@ For every positive additive $I$ on $\Cc(G)$, the pair $(\Cc(G),I)$ is a regular 
 \begin{proof}
 Let $f \ge 0$ be supported in a totally bounded $K$.
 By \rprop{bound-sup}.\eqref{it:bounded}, $f$ is bounded by some rational $M > 0$.
-Now, (R2) is easy since $\tau_M f = f$.
-To prove (R1), let $\varepsilon > 0$.
+Now, \axref{R2} is easy since $\tau_M f = f$.
+To prove \axref{R1}, let $\varepsilon > 0$.
 We need to find $\delta > 0$ such that $I(\tau_\delta f) < \varepsilon$.
 By \rcor{bump}, there is $h \in \Cc^+$ with $h=1$ on $K$.
 Take a rational $\delta$ such that $0 < \delta < \frac{\varepsilon}{I(h) + 1}$.
@@ -1415,6 +1423,336 @@ Since $\delta$ is arbitrary, $J(f)=J(f_0)I(f)$ on $\Cc^+$, and hence on $\Cc(G)$
 \end{proof}
 
 \section{Functional calculus}
+
+In this section, we define a functional calculus on a $\tau$-Riesz space, which allows us to treat its elements as if they were real-valued functions.
+To construct the functional calculus, we use the Stone--Yosida theorem, which applies to $\tau$-Riesz space with a strong unit.
+For this reason, we show how to embed any bounded $\tau$-Riesz space (\rdefn{bounded-riesz}) into one with a strong unit (\rprop{unitization}).
+
+The Stone--Yosida theorem embeds a $\tau$-Riesz space with a strong unit into the space of real-valued functions on a certain locale.
+The image of this embedding is dense, but it is hard to characterize it in general.
+We introduce a certain completeness condition, which allows us to give a simple description of the image.
+We then use this description to show that the image is closed under certain functions on real numbers, which gives us the functional calculus on the original $\tau$-Riesz space.
+
+\subsection{Bounded $\tau$-Riesz spaces}
+
+We introduce bounded $\tau$-Riesz spaces and show that every such space embeds into a Riesz space with a strong unit.
+
+\begin{defn}[bounded-riesz]
+A $\tau$-Riesz space is \emph{bounded} if every $a$ is bounded: $\tau_M|a|=|a|$ for some $M>0$.
+We say that $a$ is \emph{bounded by $M$} if $\tau_M|a|=|a|$.
+\end{defn}
+
+To work with bounded elements, it is convenient to introduce the following relation.
+Let $L$ be a $\tau$-Riesz space.
+For $x \in L$ and $r \in \mathbb{Q}$ we write $x \preceq r$ if $r \ge 0$ and $x \le ru$ for some $u \in U = \{ u \in L^+ \mid \tau u = u \}$.
+If $r>0$, then $x \le ru$ implies that $x^+/r \leq u \in U$, so $x^+/r$ belongs to $U$ by \rlem{unit}.\eqref{it:unit-down}. 
+Thus, $x \preceq r$ if and only if $\tau_r(x^+) = x^+$ for $r>0$.
+In particular, $a$ is bounded by $M$ if and only if $|a| \preceq M$.
+
+The following lemma records several elementary properties of the relation $\preceq$:
+
+\begin{lem}[levels]
+Let $L$ be a $\tau$-Riesz space, $x,y,z \in L$, and $r,s,t\in\mathbb{Q}$.
+\begin{enumerate}
+\item If $x \leq y \preceq r \leq s$, then $x \preceq s$; if $x\preceq r$ and $y\preceq s$, then $x+y\preceq r+s$; if $x,y\preceq r$, then $x\vee y\preceq r$ and $x^+\preceq r$; if $x\preceq r$ and $q\ge0$, then $qx\preceq qr$; if $x\preceq r$ and $r\le0$, then $x\le0$.
+\item Let $r>0$. Then $\tau_rx\le x$ and $\tau_rx\preceq r$, and $y\le\tau_rx$ whenever $y\preceq r$ and $y\le x$.
+\item If $r>0$ and $y\preceq r$, then $(x-\tau_rx)\wedge(y-\tau_rx)^+=0$.
+\item If $r>0$, $t\ge0$, and $0\le x\preceq r+t$, then $x - \tau_r x \preceq t$.
+\item If $r>0$, then $z - \tau_r x \le (z-x)^+ \vee (z^+ - \tau_r z^+)$.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+(1) Most of the properties follow easily from \rlem{unit}; for the sum use $ru+sv\le(r+s)(u\vee v)$.
+
+(2) The first two claims follow from (T) and $\tau(x/r)\le\tau((x/r)^+)\in U$.
+If $y\le ru$ with $u\in U$ and $y\le x$, then (T) for the pair $(x/r,u)$ gives $y/r \le (x/r)\wedge\tau u \le \tau(x/r) \le \tau((x/r)^+) \in U$.
+
+(3) Let $c=\tau_rx$ and $z = (x-c) \wedge (y-c)^+$.
+Then $c+z\le x$ and $c+z\le c+(y-c)^+=c\vee y\preceq r$, so $c+z\le c$ by (2), and $z=0$.
+
+(4) Let $\lambda=r/(r+t)$ and $\mu=t/(r+t)$.
+Then $\lambda x \preceq r$ and $\lambda x \le x$, so $\lambda x \le \tau_r x$ by (2).
+Hence $x - \tau_r x \le \mu x \preceq t$.
+
+(5) Let $D = z - \tau_r x$, $P=(z-x)^+$ and $Q = z^+ - \tau_r z^+$.
+Then $D - P \le x - \tau_r x$ and $D - Q = (z-z^+) + (\tau_r z^+ - \tau_r x) \le (\tau_r z^+ - \tau_r x)^+$.
+So $D - P \vee Q = (D-P) \wedge (D-Q) \le (x - \tau_r x) \wedge (\tau_r z^+ - \tau_r x)^+ = 0$ by (3) with $y=\tau_r z^+$.
+\end{proof}
+
+We say that a $\tau$-Riesz space is \emph{separated} if the following condition holds:
+\begin{enumerate}
+\item[(T3)] \axitem{T3} if $\tau(na)=na$ for all $n\in\mathbb N$, then $a\le0$;
+\end{enumerate}
+The axiom \axref{T3} is Ball's third axiom~\cite{ball-truncated}.
+We do not need his second axiom.
+Together with (B), axiom \axref{T3} implies that $L$ is Archimedean:
+\begin{enumerate}
+\item[(Ar)] \axitem{Ar} if $na\le b$ for all $n\in\mathbb N$, then $a\le0$.
+\end{enumerate}
+Indeed, if $b$ is bounded by $M$, then $Mna^+ \le b^+ \preceq M$ for every $n$.
+It follows that $na^+ \preceq 1$, so $\tau(na^+)=na^+$ for all $n$, and $a^+=0$ by \axref{T3}.
+
+\begin{lem}[closed]
+Let $L$ be a separated $\tau$-Riesz space, $x\in L$ and $q \in \mathbb{Q}_{\ge 0}$.
+If $nx \preceq 1+nq$ for all $n \in \mathbb{N}$, then $x \preceq q$.
+\end{lem}
+\begin{proof}
+If $q=0$, then $n x^+\preceq1$, that is, $\tau(nx^+)=nx^+$, for all $n$, and $x^+=0$ by \axref{T3}.
+If $q>0$, put $y=x^+-\tau_qx^+$.
+By \rlem{levels}.(1), $x^+\preceq q+1/n$, so $y\preceq1/n$ by \rlem{levels}.(4), and $ny\preceq1$.
+By \axref{T3}, $y\le0$, so $x\le x^+\le\tau_qx^+\preceq q$.
+\end{proof}
+
+An element $1 \in L$ of a Riesz space $L$ is a \emph{strong unit} if $1 \ge 0$ and, for every $a \in L$, we have $a \leq n 1$ for some $n \in \mathbb{N}$.
+Given any element $1 \in L^+$, we can make $L$ into a $\tau$-Riesz space by defining $\tau(a) = a \wedge 1$.
+If $1$ is a strong unit, then this $\tau$-Riesz space is bounded since $\tau_n a = a \wedge n 1$.
+For this $\tau$-Riesz space, \axref{T3} is equivalent to \axref{Ar}.
+
+Let $L$ be a Riesz space.
+We put an order on $\overline{L} = L \oplus \mathbb{Q} 1$: define $(a,r) \le (b,s)$ by $a-b \preceq s-r$.
+Equivalently, $(a,r) \ge 0$ means the following:
+\begin{itemize}
+\item if $r>0$: $\tau_r(a^-)=a^-$;
+\item if $r=0$: $a\ge0$;
+\item $r<0$ is excluded.
+\end{itemize}
+The following proposition shows that $\overline{L}$ with this order is a Riesz space.
+
+\begin{prop}[unitization]
+Let $L$ be a $\tau$-Riesz space.
+Then $\overline{L}$ is also a $\tau$-Riesz space with $\tau(x) = x \wedge (0,1)$, the map $a \mapsto (a,0)$ is a $\tau$-Riesz homomorphism $L \to \overline{L}$,
+and the map $(a,r) \mapsto r$ is a Riesz homomorphism $\overline{L} \to \mathbb{Q}$.
+The lattice operations are given by
+\[(a,r)^+=\begin{cases}(a^+-\tau_r(a^-),\,r)&r>0,\\(a^+,\,0)&r=0,\\(a^+-\tau_{|r|}(a^+),\,0)&r<0.\end{cases}\]
+If $L$ is a bounded, then so is $\overline{L}$ with a strong unit $(0,1)$.
+If $L$ is separated, then so is $\overline{L}$.
+\end{prop}
+\begin{proof}
+By \rlem{levels}.(1), $\le$ is a translation-invariant partial order, compatible with division by positive integers.
+For antisymmetry, $a-b\preceq s-r$ and $b-a\preceq r-s$ force $r=s$, and then $a\le b\le a$.
+
+Let $p$ be the right-hand side of the formula for $(a,r)^+$.
+We show that $p$ is the least upper bound of $(a,r)$ and $(0,0)$.
+Suppose $r>0$.
+Then $(a,r)\le p$ because $a-(a^+-\tau_ra^-)=\tau_ra^--a^-\le0$, and $0\le p$ because $\tau_ra^--a^+\le\tau_ra^-\preceq r$.
+Suppose that $(a,r)\le(c,s)$ and $0\le(c,s)$, that is, $a-c\preceq s-r$ and $-c\preceq s$.
+Put $z=a^+-c=(a-c)\vee(-c)$; then $z^+\preceq s=r+(s-r)$.
+By \rlem{levels}.(5) with $x=a^-$,
+\[a^+-\tau_ra^--c=z-\tau_ra^-\le(a-c)^+\vee(z^+-\tau_rz^+),\]
+and both terms are $\preceq s-r$, the second by \rlem{levels}.(4).
+So $p\le(c,s)$.
+The case $r<0$ is the same with $x=a^+$ and $k=|r|$ in place of $r$: here $z-a^+=-c$, and $z^+\preceq k+s$.
+The case $r=0$ is immediate from $a^+-c=(a-c)\vee(-c)$.
+
+The lattice operations are defined as follows: $x \vee y = (x - y)^+ + y$ and $x \wedge y = -(-x \vee -y)$.
+Their universal properties follow from that of $(x-y)^+$.
+The embedding $a\mapsto(a,0)$ preserves $(-)^+$ by the definition.
+It follows that it also preserves the lattice operations.
+We prove it preserves $\tau$:
+\begin{align*}
+(a,0) \wedge (0,1) & = -((-a,0) \vee (0,-1)) = -((-a,1)^+ - (0,1)) \\
+& = (0,1) - (a^- - \tau(a^+),1) = (\tau(a^+) - a^-, 0) = (\tau a,0).
+\end{align*}
+
+The second coordinate of the formula for $(-)^+$ is $r\vee0$, so $(a,r) \mapsto r$ preserves $(-)^+$.
+It follows that it preserves all lattice operations, so it is a Riesz homomorphism $\overline{L} \to \mathbb{Q}$.
+
+Let $L$ be bounded.
+If $a$ is bounded by $M$ and $n\ge M+r$, then $(a,r)\le n(0,1)$, so $(0,1)$ is a strong unit.
+
+Let $L$ be separated.
+If $n(a,r) \le (0,1)$ for all $n$, then $nr\le1$ for all $n$, so $r\le0$.
+Moreover $na \preceq 1 - nr$ for all $n$, so $a \preceq -r$ by \rlem{closed}, that is, $(a,r)\le0$.
+Thus, $\overline{L}$ satisfies \axref{T3}.
+\end{proof}
+
+\subsection{Boundedly complete $\tau$-Riesz spaces}
+
+We introduce a norm on bounded $\tau$-Riesz spaces and show that under suitable completeness conditions there is a simple order-theoretic description of dense subsets.
+
+\begin{defn}
+The \emph{uniform norm} of an element $x$ of a bounded $\tau$-Riesz space is the upper real
+\[ \norm{x}_\infty = \inf\{ q \in \mathbb{Q} \mid q>0,\ |x| \preceq q \}, \]
+that is, $\norm{x}_\infty<r$ if and only if $|x| \preceq q$ for some $q<r$.
+\end{defn}
+
+The uniform norm makes a bounded $\tau$-Riesz space into a pseudometric space (with values in upper reals).
+The following proposition shows that it is a metric space exactly when \axref{T3} holds:
+
+\begin{prop}
+Let $L$ be a bounded $\tau$-Riesz space.
+Then \axref{T3} holds for $L$ if and only if $\norm{x}_\infty = 0$ implies $x = 0$ for all $x \in L$.
+\end{prop}
+\begin{proof}
+It is enough to show that $\norm{x}_\infty = 0$ if and only if $\tau(na)=na$ for all $n\in\mathbb N$.
+By the definition, $\norm{x}_\infty = 0$ if and only if for all $\varepsilon > 0$, $|x| \preceq \varepsilon$.
+This is equivalent to $\tau_\varepsilon |x| = |x|$, which is equivalent to $|x|/\varepsilon \in U$.
+By \rlem{unit}.\eqref{it:unit-down}, we have that $|x|/\varepsilon \in U$ for all $\varepsilon>0$ if and only if $\tau(na)=na$ for all $n\in\mathbb N$.
+\end{proof}
+
+It would be too much to require the completeness for the whole space $L$ because it usually does not hold for spaces without a strong unit.
+Instead, we consider the following property that requires completess only on closed bounded subsets:
+
+\begin{defn}
+Let $L$ be a bounded $\tau$-Riesz space.
+For $s \in L$, we write
+\[ L_s = \{ a \in L \mid |a| \leq s \}. \]
+We say that $L$ is \emph{boundedly complete} if it is separated and $L_s$ is complete in the norm $\norm{-}_\infty$ for every $s \in L$.
+\end{defn}
+
+Since the uniform norm is defined by the lattice operations and $\tau$ alone, a $\tau$-Riesz homomorphism $\varphi$ satisfies $\norm{\varphi x}_\infty \le \norm{x}_\infty$,
+and if $\varphi$ is injective, then $\norm{\varphi x}_\infty=\norm{x}_\infty$.
+In particular, the uniform norm on a $\tau$-Riesz subspace agrees with the uniform norm on the ambient space.
+For a Riesz subspace $L$ of a Riesz space $B$, we write $\Ideal{L}$ for the set $\{ b \in B \mid |b| \le s \text{ for some } s \in L \}$.
+
+\begin{lem}
+Let $B$ be a separated $\tau$-Riesz space, and let $L \subseteq B$ be a bounded $\tau$-Riesz subspace.
+\begin{enumerate}
+\item If $L$ is dense in $\Ideal L$, then $L_s$ is dense in $B_s$ for every $s \in L$.
+\item If $L$ is dense in $\Ideal L$ and boundedly complete, then $L=\Ideal L$.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+(1)
+Let $b \in B_s$ and $\varepsilon>0$.
+We need to find $a' \in L_s$ such that $\norm{b-a'}_\infty < \varepsilon$.
+Density of $L$ gives $a \in L$ with $\norm{b-a}_\infty < \varepsilon$, that is, $|b-a|\preceq\varepsilon'$ for some $\varepsilon'<\varepsilon$.
+Put $a' = (a\wedge s)\vee(-s)$; it lies in $L_s$.
+Since $|b| \le s$, clipping to $B_s$ does not increase the distance to $b$, so $|b-a'| \le |b-a| \preceq \varepsilon' < \varepsilon$, and $\norm{b-a'}_\infty < \varepsilon$.
+
+(2)
+This follows from (1) and that fact that a complete dense subset of a separated space is the whole space.
+\end{proof}
+
+\begin{cor}[bound-comp]
+Let $L$ be a boundedly complete $\tau$-Riesz space, $B$ a separated $\tau$-Riesz space, and $\varphi : L \to B$ an injective $\tau$-Riesz homomorphism.
+If the image of $\varphi$ is dense in $\Ideal{\varphi(L)}$, then $\varphi$ restricts to an isomorphism $L \simeq \Ideal{\varphi(L)}$.
+\end{cor}
+
+\subsection{The Stone--Yosida representation}
+
+For a locale $X$, we write $C(X)$ for the set of locale maps $X \to \mathbb{R}$.
+It is a $\tau$-Riesz space under the operations induced by the locale maps $+,\vee : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$,
+ordered by $f \le g$ if and only if $f \vee g = g$, with $\tau(f) = f \wedge 1$, and a rational $r$ gives the constant function $r\in C(X)$.
+
+\begin{thm}[sy][Stone--Yosida]
+Let $A$ be a Riesz space with a strong unit $1$.
+Then there are a compact locale $\mathrm{Spec}(A)$ and a Riesz homomorphism $\eta : A \to C(\mathrm{Spec}(A))$ such that:
+\begin{enumerate}
+\item \label{it:sy-unit} $\widehat1=1$, hence $\eta(r\cdot1)=r$ for every $r \in \mathbb{Q}$;
+\item \label{it:sy-order} $\eta(a)\le0$ if and only if $a\le r\cdot1$ for every rational $r>0$;
+\item \label{it:sy-dense} the image is uniformly dense: for every $h\in C(X\mathrm{Spec}(A))$ and every rational $\varepsilon>0$ there is $a\in A$ with $|h-\eta(a)|\le\varepsilon$.
+\end{enumerate}
+In particular, if $A$ is Archimedean, then $\eta(a) \le \eta(b)$ implies $a \le b$, and $\eta$ is injective.
+\end{thm}
+\begin{proof}
+A constructive proof of this theorem is given by Coquand~\cite{coquand-stone}.
+We give here a sketch of the proof.
+The frame of the locale $X\mathrm{Spec}(A)$ is generated by symbols $D(a)$ for $a \in A$, subject to certain relations, including the continuity axiom
+\[ D(a)=\bigvee_{r>0}D(a-r\cdot1). \]
+The map $\eta(a)$ is the locale map with $\eta(a^*(p,q)) = D\bigl((a-p\cdot1)\wedge(q\cdot1-a)\bigr)$.
+
+For~\eqref{it:sy-order}, $\eta(a) \le 0$ means that $\eta(a^*(0,\infty))=D(a)$ is $0$ in $X\mathrm{Spec}(A)$.
+By~\cite[Theorem~2.7]{coquand-stone} and the continuity axiom, this holds if and only if $(a-r\cdot1)^+=0$ for every rational $r>0$, which is equivlaent to $a \leq r \cdot 1$
+The density~\eqref{it:sy-dense} is~\cite[Theorem~3.3]{coquand-stone}.
+For the last claim, if $a\le r\cdot1$ for every rational $r>0$, then $na\le1$ for every $n\ge1$, so $a\le0$; apply this to $a-b$.
+\end{proof}
+
+\begin{remark}
+In~\cite{coquand-stone}, ``Archimedean'' means that $1$ is a strong unit; this is not the Archimedean property \axref{Ar} that we refer to in Theorem~\ref{thm:sy}.
+The property \axref{Ar} is not assumed in~\cite{coquand-stone}.
+\end{remark}
+
+\begin{lem}[sy-iso]
+Let $L$ be a boundedly complete $\tau$-Riesz space and $\overline{L}$ its unitization (\rprop{unitization}).
+Let $\widehat{L}$ be the image of $L$ in $C(\mathrm{Spec}(\overline{L}))$.
+Then the map $a \mapsto \eta(a,0)$ induces an isomorphism $L \simeq \Ideal{\widehat{L}}$.
+\end{lem}
+\begin{proof}
+By \rcor{bound-comp}, it is enough to show that $\widehat{L}$ is dense in $\Ideal{\widehat{L}}$.
+Let $h\in\Ideal{\widehat L}$ and let $\varepsilon>0$ be rational.
+Then $|h| \le \eta(s,0)$ for some $s\in L$.
+We need to find $a \in L$ such that $\norm{h-\eta(a,0)}_\infty < \varepsilon$.
+
+By \rthm{sy}.\eqref{it:sy-dense}, choose $(a,r)\in \overline{L}$ with $|h-\eta(a,r)|\le\varepsilon/4$.
+Then $|\eta(a,r)| \le |h|+\varepsilon/4 \le \eta(s,0)+\varepsilon/4 = \eta(s,\varepsilon/4)$.
+Since $\eta$ reflects the order of $\overline{L}$, we have $|(a,r)|\le(s,\varepsilon/4)$ in $\overline{L}$.
+The map $(a,r)\mapsto r$ is a Riesz homomorphism $\overline{L}\to\mathbb{Q}$ by \rprop{unitization}, so comparing second coordinates gives $|r|\le\varepsilon/4$.
+Hence, $|h-\eta(a,0)|\le|h-\eta(a,r)|+|r|\le\varepsilon/2$.
+It follows that $\norm{h-\eta(a,0)}_\infty < \varepsilon$.
+\end{proof}
+
+\subsection{Functional calculus and inequalities}
+
+The functional calculus turns certain functions on real numbers $\mathbb{R}^n \to \mathbb{R}$ into functions $L^n \to L$ on a boundedly complete $\tau$-Riesz space $L$.
+To describe the class of applicable functions, we first recall that localic maps $\mathbb{R}^n \to \mathbb{R}$ on the locale of real numbers
+correspond bijectively to functions $\mathbb{R}^n \to \mathbb{R}$ on Dedekind real numbers which are uniformly continuous on bounded sets \cite{palmgren-metric-locales, palmgren-cont, cover-spaces}.
+Moreover, this bijection commutes with composition.
+We call such functions \emph{cover maps} following \cite{cover-spaces}.
+We will freely identify cover maps with the corresponding localic maps.
+
+We write $\Cz(\mathbb{R}^n)$ for the set of cover maps $\varphi$ that are \emph{linearly bounded at $0$}:
+for every $M$ there is $C$ with $|\varphi(x_1, \ldots, x_n)|\le C \sum_i |x_i|$ whenever $|x_1|, \ldots, |x_n| \le M$.
+It is a $\tau$-Riesz space, closed under composition, and it contains:
+\begin{itemize}
+\item the coordinates $x_1,\dots,x_n$;
+\item $x_1x_2$;
+\item $|x|^p$ for $p\ge1$;
+\item $x\wedge c$ and the clipping functions $c_M(t)=(t\wedge M)\vee(-M)$, for reals $c,M>0$.
+\end{itemize}
+
+Finally, we are ready to construct the functional calculus for linearly bounded at $0$ cover maps:
+
+\begin{thm}[calc]
+Let $L$ be a boundedly complete $\tau$-Riesz space.
+For every $n$, every $f\in L^n$ and every $\varphi\in\Cz(\mathbb{R}^n)$, there is an element $\varphi(f)\in L$ such that:
+\begin{enumerate}
+\item for fixed $f$, the map $\varphi\mapsto\varphi(f)$ is a $\tau$-Riesz homomorphism;
+\item $x_i(f)=f_i$ and $(\varphi\circ(\psi_1,\dots,\psi_m))(f)=\varphi(\psi_1(f),\dots,\psi_m(f))$;
+\item if $|f_i| \leq M_i$ and $\varphi,\psi\in\Cz(\mathbb{R}^n)$ satisfy $\varphi\le\psi$ on the box $\prod_i[-M_i,M_i]$, then $\varphi(f)\le\psi(f)$.
+\end{enumerate}
+\end{thm}
+\begin{proof}
+By \rlem{sy-iso}, $L$ is isomorphic to
+\[ \Ideal{\widehat{L}} = \{ f \in C(\mathrm{Spec}(\overline{L})) \mid \exists a \in L, |f| \leq \eta(a,0) \}. \]
+
+Postcomposition with a cover map $\varphi : \mathbb{R}^n \to \mathbb{R}$ gives us a function $f \mapsto \varphi(f) : C(\mathrm{Spec}(\overline{L}))^n \to C(\mathrm{Spec}(\overline{L}))$.
+Thus, we just need to show that $\Ideal{\widehat{L}}$ is closed under $f \mapsto \varphi(f)$ whenever $\varphi$ is linearly bounded at $0$.
+
+Let $f = (f_1, \ldots, f_n) \in C(\mathrm{Spec}(\overline{L}))^n$ be such that $|f_i| \leq \eta(a_i,0)$.
+Since $f_i$ are maps on a compact locale, they are bounded by some $M$.
+Let $\varphi$ be a linearly bounded at $0$ cover map.
+Then there exists $C$ such that $\varphi(x) \leq C \sum_i |x_i|$ for all $x \in [-M,M]^n$.
+Define $\psi(x) = \sum_i |x_i|$ and $c = (c_M, \ldots, c_M)$.
+Since $\varphi \leq \psi$ on $[-M,M]^n$, we have $\varphi \circ c \leq \psi \circ c$ everywhere.
+Now, $\varphi(f) = (\varphi \circ c)(f) \leq \psi(f) = C \sum_i |f_i| \leq C \sum_i \eta(a_i,0) = \eta(C \sum_i a_i, 0)$.
+This shows that $\varphi(f)$ belongs to $\Ideal{\widehat{L}}$.
+
+Properties (1) and (2) follow from the corresponding identities in $C(\mathrm{Spec}(\overline{L}))$.
+We prove (3).
+Let $c=(c_{M_1},\dots,c_{M_n})$.
+Then $\varphi \circ c \leq \psi \circ c$, and $\varphi(f) = (\varphi \circ c)(f) \leq (\psi \circ c)(f) = \psi(f)$.
+\end{proof}
+
+Since the product of real numbers is linearly bounded at $0$, it induces a product on $L$: $fg = (x_1 x_2)(f,g)$.
+Similarly, for $p>1$, the function $|-|^p$ induces the power on $L$: $|f|^p = (|x|^p)(f)$.
+Inequalities of real numbers induce inequalities between elements of $L$.
+We give a few examples of this principle:
+
+\begin{cor}[pw]
+Let $f,g \in L$ and $p,q \ge 1$.
+\begin{enumerate}
+\item\label{it:pw-prod} The product makes $L$ into a non-unital commutative ring, $|fg|=|f||g|$, and $f^2 \ge 0$.
+\item\label{it:pw-pow} $|\lambda f|^p=|\lambda|^p|f|^p$, $|f|^1=|f|$, and $|f|^2=f^2$.
+If $f$ is bounded by $M$, then $|f|^p\le M^{p-1}|f|$.
+\item\label{it:pw-young} (Young) If $p>1$ and $1/p+1/q=1$, then $|fg|\le|f|^p/p+|g|^q/q$.
+\item\label{it:pw-convex} (Convexity) $|\lambda f+(1-\lambda)g|^p\le\lambda|f|^p+(1-\lambda)|g|^p$ for $0\le\lambda\le1$.
+\end{enumerate}
+\end{cor}
+\begin{proof}
+Each item is an inequality or identity between functions in $\Cz$ that holds on $\mathbb{R}^n$, or on the box given by the bounds.
+The corresponding real inequalities are either elementary or standard.
+\end{proof}
 
 \section{$\Lp^p$ spaces}
 
