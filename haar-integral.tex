@@ -1,0 +1,778 @@
+\documentclass[reqno]{amsart}
+
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{ifthen}
+\usepackage{xargs}
+\usepackage[all]{xy}
+\usepackage{mathtools}
+
+\hypersetup{colorlinks=true,linkcolor=blue}
+
+\newcommand{\axlabel}[1]{(#1) \phantomsection \label{ax:#1}}
+\newcommand{\axitem}[1]{\phantomsection \label{ax:#1}}
+\newcommand{\axref}[1]{(\hyperref[ax:#1]{#1})}
+
+\newcommand{\newref}[4][]{
+\ifthenelse{\equal{#1}{}}{\newtheorem{h#2}[hthm]{#4}}{\newtheorem{h#2}{#4}[#1]}
+\expandafter\newcommand\csname r#2\endcsname[1]{#3~\ref{#2:##1}}
+\expandafter\newcommand\csname R#2\endcsname[1]{#4~\ref{#2:##1}}
+\expandafter\newcommand\csname n#2\endcsname[1]{\ref{#2:##1}}
+\newenvironmentx{#2}[2][1=,2=]{
+\ifthenelse{\equal{##2}{}}{\begin{h#2}}{\begin{h#2}[##2]}
+\ifthenelse{\equal{##1}{}}{}{\label{#2:##1}}
+}{\end{h#2}}
+}
+
+\newref[section]{thm}{Theorem}{Theorem}
+\newref{lem}{Lemma}{Lemma}
+\newref{prop}{Proposition}{Proposition}
+\newref{cor}{Corollary}{Corollary}
+\newref{cond}{Condition}{Condition}
+
+\newtheorem*{theorem*}{Theorem}
+
+\theoremstyle{definition}
+\newref{defn}{Definition}{Definition}
+\newref{example}{Example}{Example}
+\newref{notation}{Notation}{Notation}
+
+\theoremstyle{remark}
+\newref{remark}{Remark}{Remark}
+
+\numberwithin{figure}{section}
+
+\newcommand{\Lp}{\mathrm{L}}
+\newcommand{\Lone}{\Lp^1}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\Simp}{\mathrm{S}}
+\newcommand{\Char}{\mathcal{B}}
+\newcommand{\nbh}{\mathcal{N}}
+\newcommand{\close}[1]{\mathrel{\approx_{#1}}}
+\newcommand{\Cc}{\mathrm{C}_c}
+\newcommand{\cbelow}{\mathrel{\prec\!\!\prec}}
+\newcommand{\Ideal}[1]{\langle #1\rangle}
+\newcommand{\Cz}{C_0^{\mathrm{lin}}}
+
+\DeclarePairedDelimiter\abs{\lvert}{\rvert}
+
+\makeatletter
+\let\oldabs\abs
+\def\abs{\@ifstar{\oldabs}{\oldabs*}}
+\makeatother
+
+\begin{document}
+
+\title{The Haar Integral on Topological Groups without Choice}
+
+\author{Valery Isaev}
+
+\begin{abstract}
+We construct a left Haar integral on every locally compact and completely regular topological group, and prove that it is unique up to a positive scalar factor.
+The proof is constructive and uses neither countable nor dependent choice, so it holds in the internal logic of every elementary topos with a natural numbers object.
+Bishop gave a constructive proof for locally compact metric groups, which uses countable choice.
+We follow the same approach, due to Cartan, but work with arbitrary topological groups:
+compact sets are replaced by totally bounded ones, and the integral is defined on uniformly continuous functions with totally bounded support.
+Without choice, the covering numbers in Cartan's construction are a priori only upper reals.
+We show that they are located, and obtain the integral as the limit of a Cauchy filter rather than of a sequence.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Haar~\cite{haar} constructed an invariant measure on second countable locally compact groups, and Weil~\cite{weil} extended the construction to all locally compact groups.
+Weil's proof selects a cluster point of a net of approximate integrals using Tychonoff's theorem, and so relies on the axiom of choice.
+Cartan~\cite{cartan} gave a proof that avoids it: he showed that the approximate integrals actually converge, which gives existence and uniqueness of the Haar integral at the same time.
+Alfsen~\cite{alfsen} later simplified this argument.
+Bishop~\cite[Ch.~8, \S1]{bishop-bridges} made Cartan's proof constructive for locally compact metric groups.
+His proof, like the rest of his measure theory, uses countable choice: limits are taken along sequences, and approximations are chosen one for each $n$.
+
+Richman~\cite{richman-choice} argued that constructive mathematics should be developed without countable choice.
+Countable choice fails in many sheaf models, and it is not validated by some type theories used for formalization.
+In this paper we construct the Haar integral, and prove its uniqueness, without countable or dependent choice.
+We also drop the assumption that the group is metric.
+
+\subsection{Main results}
+
+A topological group $G$ is \emph{locally compact} if some neighborhood of the identity is totally bounded, and \emph{completely regular} if every neighborhood of the identity contains a smaller one that is completely below it, in the sense of a scale of neighborhoods indexed by dyadic rationals.
+Let $\Cc(G)$ be the Riesz space of uniformly continuous functions $G \to \mathbb{R}$ with totally bounded support.
+A \emph{left Haar integral} is a positive linear functional on $\Cc(G)$ that is invariant under left translations and is not identically zero.
+We prove the following (\rthm{haar-exists} and \rthm{haar-unique}).
+
+\begin{theorem*}
+Let $G$ be a locally compact and completely regular topological group.
+Then $G$ has a left Haar integral $I$.
+If $J$ is another left Haar integral on $G$, then $J = cI$ for some real $c > 0$.
+\end{theorem*}
+
+\subsection{Topological groups without choice}
+
+Several standard notions have to be adjusted before this theorem can be stated and proved constructively.
+
+Since $G$ need not be metric, we use the uniform structure given by neighborhoods of the identity.
+Points $x,y$ are $V$-close if both $x^{-1}y$ and $yx^{-1}$ lie in $V$, and uniform continuity and total boundedness are defined with respect to this two-sided uniformity.
+We use total boundedness instead of compactness.
+In particular, we do not require $G$ to be complete, so, for example, the additive group $\mathbb{Q}$ is locally compact in our sense.
+
+Classically, every topological group is completely regular, but the proof constructs a scale of neighborhoods step by step, using dependent choice and excluded middle.
+Constructively, we assume complete regularity.
+It allows us to construct Urysohn functions (\rprop{urysohn}), following the localic construction of~\cite[IV.1.4]{stone-spaces}; we also show that these functions are uniformly continuous.
+From Urysohn functions we obtain functions in $\Cc(G)$ concentrated near the identity, bump functions, and partitions of unity (\rcor{cutoff}, \rcor{bump} and \rprop{unity-part}), which are what Cartan's argument needs.
+
+\subsection{The construction}
+
+We follow Cartan's construction as presented by Bishop.
+For $f \in \Cc(G)$ with $f \ge 0$, and a nonzero $\varphi \ge 0$, the \emph{covering number} $(f~:~\varphi)$ is the infimum of $\sum_i c_i$ over all finite families with $f \le \sum_i c_i\, s_i \cdot \varphi$, where $s_i \cdot \varphi$ are left translates of $\varphi$.
+Fixing a nonzero $f_0 \ge 0$, the normalized covering numbers $\Lambda_\varphi(f) = (f:\varphi)/(f_0:\varphi)$ are left-invariant and subadditive, and become approximately additive as $\varphi$ concentrates at the identity.
+The Haar integral is their limit.
+
+Two points need care without choice and excluded middle.
+First, $(f:\varphi)$ is the infimum of an infinite set of reals, so a priori it is only an upper real.
+We show that it is located (\rprop{located}): total boundedness allows us to discretize both the translates and the coefficients of a covering, which reduces the infimum to a finite search.
+Second, we cannot choose a sequence of functions $\varphi_n$ concentrating at the identity.
+Instead, we show that the sets $\{\Lambda_\varphi(f) : \varphi \text{ supported in } V\}$, for neighborhoods $V$ of the identity, form a Cauchy filter base on $\mathbb{R}$, and define $I(f)$ as its limit (\rdefn{haar-integral}).
+The comparison lemma (\rlem{compare}) that gives convergence also gives uniqueness.
+
+Our definition of total boundedness does not require the points of a net to lie in the set, unlike Bishop's.
+This makes total boundedness closed under subsets, but some arguments need an extra step to discard net points far from the set (see the proofs of \rprop{located} and \rlem{translate-approx}).
+
+\subsection{Conventions}
+
+We work constructively without countable or dependent choice.
+All results hold in the internal logic of an elementary topos with natural numbers object.
+Real numbers are Dedekind reals.
+A set of reals that is bounded above has a supremum only as a lower real; we say that it \emph{has a supremum} if this lower real is located, and similarly for infima.
+
+Two real numbers $x,y$ are \emph{apart}, written $x \mathrel\# y$, if either $x < y$ or $x > y$.
+The statement $x \le y$ is equivalent to $\neg(y < x)$, so it is $\neg\neg$-stable.
+Hence, when the goal is an inequality or an equality between reals, we may argue by contradiction or by case distinctions such as $x \le 0 \vee x \ge 0$.
+
+\subsection{Outline}
+
+In Section~\ref{sec:groups}, we introduce topological groups, total boundedness, and the space $\Cc(G)$, and construct Urysohn functions and partitions of unity on completely regular groups.
+In Section~\ref{sec:haar}, we define covering numbers, prove that they are located, and construct the Haar integral and prove its uniqueness.
+
+\subsection{Use of AI}
+
+This paper was written in collaboration with the AI coding assistant Claude Code.
+This includes editorial assistance as well as substantive mathematical contributions.
+The author has checked all the results and takes full responsibility for the content of the paper.
+
+\section{Topological groups}
+\label{sec:groups}
+
+In this section, we introduce topological groups and establish the properties that we need for the construction of the Haar integral.
+Since we do not assume that the group is metric, we work with the uniform structure given by neighborhoods of the identity.
+We replace compact sets by totally bounded ones, define the space $\Cc(G)$ of uniformly continuous functions with totally bounded support, and show that these functions are bounded and have suprema.
+We then introduce completely regular and locally compact groups.
+On such groups, we construct Urysohn functions and partitions of unity.
+
+\begin{defn}
+A \emph{topological group} is a group $G$ which is also a topological space such that the group operations are continuous.
+We denote the set of neighborhoods of $1$ by $\nbh$.
+If $V \in \nbh$, points $x,y$ are \emph{$V$-close}, written $x \close{V} y$, if $x^{-1}y\in V$ and $yx^{-1}\in V$.
+A neighborhood $V$ is \emph{symmetric} if $V = V^{-1}$.
+\end{defn}
+
+\begin{defn}
+Let $G$ be a topological group.
+A subset $S$ of $G$ is \emph{totally bounded} if for every $V \in \nbh$ there are $a_1, \dots, a_n \in G$, a \emph{$V$-net} of $S$, such that every $x \in S$ satisfies $a_i \close{V} x$ for some $i$.
+\end{defn}
+
+Bishop's definition of totally bounded sets is more restrictive: he requires the net points to lie in the subset \cite[Ch. 4, Definition 4.1]{bishop-bridges}.
+Our definition has the advantage that subsets of totally bounded sets are totally bounded.
+It is also clear that totally bounded sets are closed under finite unions.
+\Rprop{tb-group} below shows that they are also closed under group operations.
+
+\begin{lem}[tb-conj]
+Let $G$ be a topological group.
+If $K \subseteq G$ is totally bounded and $V \in \nbh$, there exists $W \in \nbh$ with $xWx^{-1} \subseteq V$ for all $x \in K$.
+\end{lem}
+\begin{proof}
+The axioms of topological groups imply that there exists a symmetric $U \in \nbh$ such that $UUU \subseteq V$.
+Let $a_1, \ldots, a_n$ be a $U$-net of $K$.
+Let $W = \bigcap_i a_i^{-1} U a_i$.
+Then for $x \in K$, we have $a_i \close{U} x$ for some $i$.
+Every element of $x W x^{-1}$ is equal to $x a_i^{-1} u a_i x^{-1}$ for some $u \in U$.
+Since $x a_i^{-1}$ and $a_i x^{-1}$ belong to $U$, this element belongs to $V$.
+\end{proof}
+
+\begin{prop}[tb-group]
+Let $G$ be a topological group.
+If $K, L \subseteq G$ are totally bounded, then so are $K^{-1}$, $aK$, $Ka$, and $KL$ for every $a \in G$.
+\end{prop}
+\begin{proof}
+Since $x \close{V^{-1}} y$ implies $x^{-1} \close{V} y^{-1}$, a $V^{-1}$-net $a_1, \ldots, a_n$ of $K$ gives us a $V$-net $a_1^{-1}, \ldots, a_n^{-1}$ of $K^{-1}$.
+The total boundedness of $aK$ and $Ka$ follows from that of $K L$ since finite sets are totally bounded.
+
+Now, let $V \in \nbh$ be a neighborhood for which we need to find a net of $K L$.
+By \rlem{tb-conj}, we have $W \in \nbh$ with $xWx^{-1} \subseteq V$ for $x \in K \cup L^{-1}$.
+Let $W_1 \in \nbh$ be a neighborhood such that $W_1 W_1 \subseteq W$.
+Let $a_1, \ldots, a_n$ and $b_1, \ldots, b_m$ be $W_1$-nets of $K$ and $L$, respectively.
+Then $\{ a_i b_j \}_{1 \leq i \leq n, 1 \leq j \leq m}$ is a $V$-net of $K L$.
+Indeed, for $x \in K$ and $y \in L$, we have $a_i \close{W_1} x$ and $b_j \close{W_1} y$ for some $i$ and $j$.
+Then $x y b_j^{-1} a_i^{-1} = x(yb_j^{-1})(a_i^{-1}x)x^{-1}$ and $b_j^{-1} a_i^{-1} x y = y^{-1}(yb_j^{-1})(a_i^{-1}x)y$ belong to $V$, which shows that $a_i b_j \close{V} x y$.
+\end{proof}
+
+Now, we define the class of uniformly continuous functions with totally bounded support.
+These functions form the Riesz space on which we construct the Haar integral.
+
+\begin{defn}
+Let $G$ be a topological group.
+\begin{itemize}
+\item $f : G \to \mathbb{R}$ is \emph{uniformly continuous} if for every $\varepsilon > 0$ there is $W \in \nbh$, a \emph{modulus} for $\varepsilon$, such that $x \close{W} y$ implies $|f(x)-f(y)| \le \varepsilon$.
+\item $f$ is \emph{supported in} $K \subseteq G$ if $f(x) \mathrel\# 0$ implies $x \in K$. For $f \ge 0$ this means that $f(x) > 0$ implies $x \in K$.
+\item $\Cc(G)$ is the set of uniformly continuous $f : G \to \mathbb{R}$ supported in some totally bounded set. We write $\Cc^+$ for the set of $f \in \Cc(G)$ with $f \ge 0$.
+\item $G$ acts on functions on the left by $(s\cdot f)(x) = f(s^{-1}x)$.
+\end{itemize}
+\end{defn}
+
+For a topological group $G$, the set $\Cc(G)$ is a Riesz space, that is, an ordered real vector space with binary meets and joins, with pointwise operations.
+If $f$ and $g$ are supported in $K$ and $L$, respectively, then $f + g$, $f \vee g$, and $f \wedge g$ are supported in $K \cup L$.
+Clearly, these functions are also uniformly continuous, so $\Cc(G)$ is closed under these operations.
+
+The second part of the following proposition is a version of~\cite[Ch.~4, Cor.~4.3]{bishop-bridges} for functions over topological groups.
+Bishop proves it for totally bounded metric spaces.
+
+\begin{prop}[bound-sup]
+For every $f \in \Cc(G)$,
+\begin{enumerate}
+\item \label{it:bounded} $f$ is bounded.
+\item \label{it:sup} If there is $z \in G$ with $f(z) \geq 0$, then the image of $f$ has a supremum $\sup f \in \mathbb{R}$,
+that is, for every $\varepsilon > 0$, there exists $x \in G$ such that $f(y) \leq f(x) + \varepsilon$ for all $y \in G$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+Let $K$ be a totally bounded support of $f$.
+
+\eqref{it:bounded}
+Let $a_1,\dots,a_n$ be a $W$-net of $K$, where $W$ is a modulus for $1$.
+Then $|f| \le 1 + \bigvee \{ 0, |f(a_1)|, \ldots, |f(a_n)| \}$: otherwise $|f(x)| > 1$ for some $x$, so $f(x) \mathrel\# 0$, hence $x \in K$ and $a_i \close{W} x$ for some $i$,
+which implies $|f(x)| \leq 1 + |f(a_i)|$.
+
+\eqref{it:sup}
+For $\varepsilon > 0$, let $W$ be a modulus for $\varepsilon/2$, and let $a_1,\ldots,a_n$ be a $W$-net of $K$.
+Add $a_0 = z$ to the list and let $M = \bigvee \{ f(a_0),\ldots,f(a_n) \}$.
+Then there exists $k$ such that $f(a_k) \geq M - \varepsilon/2$.
+
+We show that $f(y) \leq f(a_k) + \varepsilon$ for every $y \in G$.
+It is enough to show that $f(y) \leq M + \varepsilon/2$.
+We can assume that either $f(y) = 0$ or $y$ belongs to $K$.
+In the former case, the inequality holds since $M \geq 0$.
+In the latter case, there exists $i$ such that $f(y) \leq f(a_i) + \varepsilon/2 \leq M + \varepsilon/2$.
+\end{proof}
+
+\begin{cor}[sup-pos]
+If $f \in \Cc(G)$ and $z \in G$ are such that $f(z) \geq 0$ and $\sup f > 0$, then there exists $x \in G$ such that $f(x) > 0$.
+\end{cor}
+\begin{proof}
+The supremum exists by \rprop{bound-sup}.\eqref{it:sup}.
+This means that for every $\varepsilon > 0$, there exists $x \in G$ such that $\sup f < f(x) + \varepsilon$.
+The result follows if we take $\varepsilon = \sup f$.
+\end{proof}
+
+The space $\Cc(G)$ is also closed under the following operations:
+
+\begin{lem}[cc-closed]
+Let $f, g \in \Cc(G)$, $a \in \mathbb{R}$, and $s \in G$.
+Then the functions $af$, $fg$, $s \cdot f$, and $\check f(x) = f(x^{-1})$ belong to $\Cc(G)$.
+\end{lem}
+\begin{proof}
+Let $f$ be supported in a totally bounded set $K$.
+Then $af$ and $fg$ are supported in $K$, $s \cdot f$ is supported in $sK$, and $\check f$ is supported in $K^{-1}$.
+The last two sets are totally bounded by \rprop{tb-group}.
+
+Let us prove uniform continuity.
+By \rprop{bound-sup}.\eqref{it:bounded}, $|f|$ and $|g|$ are bounded by some $M > 0$.
+For $af$ and $fg$, the claim follows from $|af(x) - af(y)| \le |a||f(x) - f(y)|$ and $|f(x)g(x) - f(y)g(y)| \le M|f(x) - f(y)| + M|g(x) - g(y)|$.
+If $W$ is a modulus of $f$ for $\varepsilon$, then $W \cap sWs^{-1}$ is a modulus of $s \cdot f$ for $\varepsilon$, since $x \close{W \cap sWs^{-1}} y$ implies $s^{-1}x \close{W} s^{-1}y$.
+Finally, $W^{-1}$ is a modulus of $\check f$ for $\varepsilon$, since $x \close{W^{-1}} y$ implies $x^{-1} \close{W} y^{-1}$.
+\end{proof}
+
+Now we introduce completely regular and locally compact topological groups, which have a good supply of uniformly continuous and compactly supported functions on them.
+
+\begin{defn}
+Let $G$ be a topological group and $V,U\subseteq G$.
+\begin{itemize}
+\item $V$ is \emph{rather below} $U$, written $V \prec U$, if there is $N \in \nbh$ such that for every $x \in G$, either $xN \cap Nx \subseteq U$, or $xN \cap Nx$ is disjoint from $V$.
+\item A \emph{scale} from $V$ to $U$ is a family $(S_q)_{q\in D}$ of subsets of $G$, indexed by the set $D$ of dyadic rationals in $[0,1]$, such that $S_0=V$, $S_1=U$, and $S_p \prec S_q$ for $p<q$.
+We say that $V$ is \emph{completely below} $U$, written $V \cbelow U$, if there is a scale from $V$ to $U$.
+\item $G$ is \emph{completely regular} if for every $U \in \nbh$ there is $V \in \nbh$ with $V \cbelow U$.
+\item $G$ is \emph{locally compact} if some $V_0 \in \nbh$ is totally bounded.
+\end{itemize}
+\end{defn}
+
+\begin{remark}
+Our notion of local compactness is weaker than the usual one since we do not require any form of completeness.
+For example, the additive group $\mathbb{Q}$ with its usual topology is locally compact in our sense.
+Similarly, functions in $\Cc(G)$ are supported in totally bounded sets rather than in compact ones.
+\end{remark}
+
+The following proposition is a pointwise version of the localic construction of~\cite[IV.1.4]{stone-spaces}.
+We also prove the uniform continuity of the constructed function, which has no localic counterpart.
+
+\begin{prop}[urysohn][Urysohn functions]
+Let $G$ be a topological group and $W,V \subseteq G$.
+If $W \cbelow V$, then there is a uniformly continuous $u : G \to [0,1]$ such that $u = 1$ on $W$ and $u$ is supported in $V$.
+\end{prop}
+\begin{proof}
+Let $(S_q)_{q\in D}$ be a scale from $W$ to $V$.
+For $x\in G$, let $L_x$ be the set of rationals $r$ such that $r<0$, or $x\notin S_q$ for some $q\in D$ with $q>r$.
+Let $U_x$ be the set of rationals $r$ such that $r>1$, or $x\in S_q$ for some $q\in D$ with $q<r$.
+To show that $(L_x,U_x)$ is a Dedekind cut, it is enough to prove that it is located, as the other properties are trivial.
+Let $r<s$ be rationals.
+If $r<0$ or $s>1$, we are done.
+Otherwise choose $p,q\in D$ with $r<p<q<s$, and $N$ witnessing $S_p\prec S_q$.
+Either $xN\cap Nx\subseteq S_q$, so $x\in S_q$ and $s\in U_x$, or $xN\cap Nx$ is disjoint from $S_p$, so $x\notin S_p$ and $r\in L_x$.
+
+Let $f(x) \in \mathbb{R}$ be the real defined by this cut, and put $u=1-f$.
+Then $0\le f\le1$.
+If $x\in W=S_0$, then every rational $r>0$ is in $U_x$, so $f(x)=0$ and $u(x)=1$.
+If $u(x)>0$, then $f(x)<r<1$ for some rational $r$, so $r\in U_x$, hence $x\in S_q$ for some $q<r$, and $x\in S_q\subseteq S_1=V$.
+
+For uniform continuity, let $n\ge1$.
+For $0\le k<2^n$ let $N_k$ witness $S_{k/2^n}\prec S_{(k+1)/2^n}$, and let $N\in\nbh$ be symmetric with $N\subseteq\bigcap_kN_k$.
+Let $x\close Ny$; we show $|f(x)-f(y)|\le2^{1-n}$.
+This is an inequality, and $\close N$ is symmetric, so it suffices to refute $f(y)>f(x)+2^{1-n}$.
+In that case there is $k$ with $f(x)<k/2^n$ and $(k+1)/2^n<f(y)$.
+The first inequality gives $k/2^n\in U_x$, and $k/2^n<f(y)\le1$, so $x\in S_q$ for some $q<k/2^n$, hence $x\in S_{k/2^n}$.
+The second gives $(k+1)/2^n\in L_y$, hence $y\notin S_{(k+1)/2^n}$.
+But $N_k$ at the point $y$ gives $y\in yN\cap Ny\subseteq S_{(k+1)/2^n}$, or $x\notin S_{k/2^n}$, since $x\in yN\cap Ny$.
+Both are contradictions.
+\end{proof}
+
+\begin{cor}[cutoff]
+Let $G$ be a completely regular and locally compact topological group.
+For every $V \in \nbh$, there exist $W \in \nbh$ and $u \in \Cc(G)$ such that $0 \le u \le 1$, $u$ is supported in $V$, and $u = 1$ on $W$.
+\end{cor}
+\begin{proof}
+Let $V_0 \in \nbh$ be totally bounded.
+Take $W \in \nbh$ with $W \cbelow V \cap V_0$, and $u$ from \rprop{urysohn}.
+Then $u$ is supported in the totally bounded set $V_0$, so $u \in \Cc(G)$.
+\end{proof}
+
+\begin{prop}[unity-part][Partitions of unity]
+Let $G$ be a completely regular and locally compact topological group and let $K \subseteq G$ be totally bounded.
+Then for every $V \in \nbh$, there are $U \in \nbh$, $a_1, \ldots, a_n \in G$, and $h_1, \dots, h_n \in \Cc^+$ such that $h_i$ is supported in $a_i V$, $\sum_i h_i \le 1$, and $\sum_ih_i=1$ on $KU$.
+\end{prop}
+\begin{proof}
+Take $u,W$ as in \rcor{cutoff} for $V$, a symmetric $U \in \nbh$ with $UU \subseteq W$, and a $U$-net $a_1,\dots,a_n$ of $K$.
+Put $\psi_k = a_k \cdot u$ and $h_k = (\psi_k - \sum_{i = 1}^{k-1} h_i) \vee 0$.
+Then $\psi_k$ is clearly supported in $a_k V$.
+To see that $h_k$ is also supported in the same set, take $x$ such that $h_k(x) > 0$.
+Then $\psi_k(x) > \sum_{i = 1}^{k-1} h_i(x) \geq 0$, hence $x$ belongs to $a_k V$.
+
+Since $\sum_{i = 1}^k h_i = h_k + \sum_{i = 1}^{k-1} h_i = \psi_k \vee \sum_{i = 1}^{k-1} h_i$, by induction on $k$, we get
+\[ \sum_{i = 1}^k h_i = \bigvee_{i = 1}^k \psi_i \vee 0. \]
+It follows that $\sum_i h_i \leq 1$.
+Finally, for $x = zy$ with $z \in K$ and $y \in U$, there exists $i$ such that $a_i \close{U} z$.
+Then $a_i^{-1}x \in UU \subseteq W$, so $\psi_i(x) = u(a_i^{-1}x) = 1$.
+It follows that $\sum_i h_i(x) = 1$.
+\end{proof}
+
+\begin{cor}[bump][Bump functions]
+Let $G$ be a completely regular and locally compact topological group and let $K \subseteq G$ be totally bounded.
+There are $U \in \nbh$ and $h \in \Cc(G)$ with $0 \le h \le 1$ and $h(x) = 1$ for every $x \in KU$.
+\end{cor}
+\begin{proof}
+Take $h = \sum_i h_i$ from \rprop{unity-part}.
+\end{proof}
+
+Finally, we prove a property of uniformly continuous maps that will be useful later.
+This is a version of~\cite[Ch.~8, Lemma~1.4]{bishop-bridges} for topological groups.
+
+\begin{lem}[uni-prop-gen]
+Let $G$ be a locally compact topological group.
+Let $K$ be totally bounded and $W \in \nbh$.
+There is a symmetric $V \in \nbh$ such that the following holds for every $\varepsilon>0$ and every $f$ supported in $K$ for which $W$ is a modulus for $\varepsilon$: for all $x \in G$ and $v \in V$,
+\[ |f(xv)-f(x)| \le \varepsilon \qquad \text{and} \qquad |f(vx)-f(x)| \le \varepsilon. \]
+\end{lem}
+\begin{proof}
+Let $V_0 \in \nbh$ be totally bounded.
+The set $L=KV_0\cup V_0K$ is totally bounded by \rprop{tb-group}.
+By \rlem{tb-conj}, we have a symmetric $V \subseteq W \cap V_0$ with $xVx^{-1}\subseteq W$ for all $x \in L \cup L^{-1}$.
+Let $f$ and $\varepsilon$ be as stated.
+Assume $|f(xv)-f(x)|>\varepsilon$.
+Then $f(x)\mathrel\#0$ or $f(xv)\mathrel\#0$, so $x\in K\cup Kv^{-1}\subseteq L$.
+Hence $x^{-1}(xv) \in W$ and $(xv)x^{-1} \in W$, so $x\close{W} xv$, which is a contradiction.
+For $|f(vx)-f(x)|$, we get $x \in L$ in the same way, and use $x^{-1}vx\in W$ and $vxx^{-1} \in W$.
+\end{proof}
+
+\begin{cor}[uni-prop]
+Let $G$ be a locally compact topological group.
+For every $f \in \Cc(G)$ and every $\varepsilon>0$, there is a symmetric $V \in \nbh$ such that $|f(xv)-f(x)|\le\varepsilon$ and $|f(vx)-f(x)|\le\varepsilon$ for all $x\in G$ and $v\in V$.
+\end{cor}
+
+\section{Haar integral}
+\label{sec:haar}
+
+In this section, we construct the Haar integral and prove its uniqueness.
+The construction proceeds in the following steps.
+\begin{enumerate}
+\item We define the covering numbers $(f:\varphi)$ and prove that they are located (\rprop{located}).
+Total boundedness lets us reduce the infimum to a finite search over a discretized set of coverings.
+\item We normalize the covering numbers to $\Lambda_\varphi(f) = (f:\varphi)/(f_0:\varphi)$.
+These functionals are subadditive, and we show that they are approximately additive when $\varphi$ is supported in a small neighborhood of the identity (\rlem{superadd}).
+\item We approximate every $f \in \Cc^+$ by linear combinations of translates of a function concentrated near the identity (\rlem{translate-approx} and \rlem{two-sided}).
+\item A comparison lemma (\rlem{compare}) shows that every left-invariant, subadditive and monotone functional is determined up to a small error by such approximations.
+Applied to $\Lambda_\varphi$, it shows that the values $\Lambda_\varphi(f)$ converge as $\varphi$ concentrates at the identity (\rlem{haar-cauchy}), and we define the Haar integral as their limit.
+Applied to an arbitrary Haar integral, it gives uniqueness.
+\end{enumerate}
+
+Throughout this section, $G$ is a locally compact and completely regular group with $V_0 \in \nbh$ a totally bounded neighborhood.
+
+\begin{defn}
+A \emph{left Haar integral} on $G$ is a positive linear $I : \Cc(G) \to \mathbb{R}$ that is
+\begin{itemize}
+\item Left-invariant: $I(s\cdot f) = I(f)$ for all $s \in G$ and $f \in \Cc(G)$.
+\item Nontrivial: $I(f)>0$ for some $f$.
+\end{itemize}
+\end{defn}
+
+Throughout, let $P = \{ \varphi \in \Cc^+ \mid \varphi(t)>0 \text{ for some } t\}$.
+For $\varphi \in P$ we have $\sup\varphi > 0$.
+By \rcor{cutoff}, for every $V\in\nbh$ there is $\varphi\in P$ supported in $V$.
+Functions in $P$ supported in small neighborhoods $V$ replace Bishop's functions that are ``small of order $c$''.
+
+\begin{defn}
+Let $f \in \Cc^+$ and $\varphi \in P$.
+A \emph{$\varphi$-covering} of $f$ is a finite family of reals $c_i \ge 0$ and points $s_i \in G$ with $f \le \sum_i c_i\,s_i \cdot \varphi$.
+Its \emph{cost} is $\sum_ic_i$.
+The \emph{covering number} $(f:\varphi)$ is the infimum of the costs of $\varphi$-coverings of $f$.
+\end{defn}
+
+\begin{lem}[basic-cover]
+Let $\varphi\in P$ and let $K$ be totally bounded.
+There are $\gamma>0$ and points $r_1,\dots,r_m$ such that $\Theta=\sum_jr_j\cdot\varphi$ satisfies $\Theta\ge\gamma$ on $K$.
+Every $f\in\Cc^+$ supported in $K$ then has a $\varphi$-covering of cost $m\sup f/\gamma$, namely $f\le(\sup f/\gamma)\,\Theta$.
+Every $\varphi$-covering of any $f\in\Cc^+$ has cost at least $\sup f/\sup\varphi$.
+\end{lem}
+\begin{proof}
+Let $\varphi(t)>0$ and $\gamma=\varphi(t)/2$.
+By \rcor{uni-prop}, there is $V\in\nbh$ with $|\varphi(tv)-\varphi(t)|\le\gamma$ for $v\in V$.
+Let $b_1,\dots,b_m$ be a $V$-net of $K$ and $r_j=b_jt^{-1}$.
+If $x\in K$ and $b_j\close Vx$, then $(r_j\cdot\varphi)(x)=\varphi(tb_j^{-1}x)\ge\gamma$, since $b_j^{-1}x\in V$.
+
+For the covering, suppose $f(x)>(\sup f/\gamma)\,\Theta(x)$.
+Then $f(x)>0$, so $x\in K$ and $\Theta(x)\ge\gamma$, which gives $f(x)>\sup f$, a contradiction.
+
+Finally, if $f\le\sum_ic_i\,s_i\cdot\varphi$, then $f(x)\le\sum_ic_i\sup\varphi$ for all $x$, so $\sup f\le\sup\varphi\sum_ic_i$.
+\end{proof}
+
+The following proposition is a version of~\cite[Ch.~8, Lemma~1.7]{bishop-bridges} for topological groups.
+
+\begin{prop}[located]
+For $f\in\Cc^+$ and $\varphi\in P$, the covering number $(f:\varphi)$ is located.
+\end{prop}
+\begin{proof}
+Let $C$ be the set of costs.
+We need to show that for every $\varepsilon>0$ there is $c\in C$ with $c\le c'+\varepsilon$ for all $c'\in C$.
+Let $f$ be supported in a totally bounded $K$, and $\varphi$ in a totally bounded $L$.
+Take $\gamma$ and $\Theta=\sum_{j=1}^mr_j\cdot\varphi$ for $K$ from \rlem{basic-cover}.
+Adding further translates of $\varphi$ to $\Theta$ preserves this, so we may assume $m\ge1$.
+Then $\Theta$ is supported in the totally bounded set $K_\Theta=\bigcup_jr_jL$.
+Put $Y=K_\Theta L^{-1}$, which is totally bounded by \rprop{tb-group} and inhabited (if $\varphi(t)>0$, then $r_1=(r_1t)t^{-1}\in Y$), and $B_0=m\sup f/\gamma+1$, so that $B_0-1\in C$.
+
+Fix $\varepsilon>0$, and put
+\[\delta=\varepsilon/8,\qquad\eta=\frac{\varepsilon\gamma}{16mB_0},\qquad\xi = 2\eta B_0,\]
+so that $2\delta+2\xi m/\gamma=\varepsilon/2$.
+By \rcor{uni-prop}, choose $V\in\nbh$ with $|\varphi(vz)-\varphi(z)|\le\eta$ for all $z$ and $v\in V$.
+Let $x_1,\dots,x_N$ be a $V$-net of $Y$, with $N\ge1$, let $d=\delta/N$, and let $J\in\mathbb N$ with $J\ge B_0/d$.
+Let $Q=\{0,\dots,J\}^N$, a finite set.
+For $M\in Q$ put
+\[S_M=\sum_{k=1}^Nd\,(M_k+2)\,x_k\cdot\varphi\qquad\text{and}\qquad e(M)=\sup\,(f-S_M)^+,\]
+which exists by \rprop{bound-sup}.\eqref{it:sup}.
+For each of the finitely many $M\in Q$, we have either $e(M)<2\xi$ or $e(M)>\xi$; fix such a decision for each $M$, and let $Q_{\mathrm{acc}}\subseteq Q$ consist of the $M$ for which $e(M)<2\xi$ was decided.
+
+\emph{Accepted candidates are coverings.}
+Let $M\in Q_{\mathrm{acc}}$ and $T_M=S_M+(2\xi/\gamma)\Theta$.
+Then $f\le T_M$: otherwise $f(x)>T_M(x)$ for some $x$, so $f(x)>0$, $x\in K$ and $\Theta(x)\ge\gamma$; hence $(f-S_M)(x)>2\xi>e(M)$, a contradiction.
+The cost of $T_M$ is $c_M=d\sum_k(M_k+2)+2\xi m/\gamma$.
+Consider the set $C' = \{c_M:M\in Q_{\mathrm{acc}}\}\cup\{B_0-1\} \subseteq C$.
+We can choose $c \in C'$ such that $c \le \bigwedge C' + \varepsilon/2$.
+
+\emph{Every covering is matched.}
+Let $f\le S=\sum_{i=1}^nc_i\,s_i\cdot\varphi$ have cost $c'$.
+We show $c\le c'+\varepsilon$.
+Either $c'>B_0-1$ or $c'<B_0$.
+In the first case, $c \le (B_0-1) + \varepsilon/2 < c' + \varepsilon$.
+In the second case, we proceed in four steps.
+
+(a) \emph{Pruning.}
+For each $i$, let $\theta_i=\sup(\Theta (s_i\cdot\varphi))$, and split $\theta_i>0$ or $\theta_i<\eta\gamma$.
+Let $I_1$ be the set of $i$ for which $\theta_i>0$ was decided.
+For $i\in I_1$ there is $x$ with $\Theta(x)\varphi(s_i^{-1}x)>0$ by \rcor{sup-pos}.
+Then $x\in K_\Theta$ and $s_i^{-1}x\in L$, so $s_i=x(s_i^{-1}x)^{-1}\in Y$.
+For $i\notin I_1$ and $x\in K$ we have $\gamma\,\varphi(s_i^{-1}x)\le\Theta(x)\varphi(s_i^{-1}x)<\eta\gamma$, so $(s_i\cdot\varphi)(x)<\eta$.
+Since $\sum_i c_i = c' < B_0$, we get $f\le\sum_{i\in I_1}c_i\,s_i\cdot\varphi+\eta B_0$ on $K$.
+
+(b) \emph{Discretizing the points.}
+For $i\in I_1$ choose $k(i)$ with $x_{k(i)}\close Vs_i$.
+Then $x_{k(i)}^{-1}s_i\in V$, so for all $y$,
+\[\varphi(x_{k(i)}^{-1}y)=\varphi\bigl((x_{k(i)}^{-1}s_i)(s_i^{-1}y)\bigr)\ge\varphi(s_i^{-1}y)-\eta.\]
+Let $a_k=\sum_{i\in I_1,\ k(i)=k}c_i$.
+Then $\sum_ka_k\le c'<B_0$ and $\sum_{i\in I_1}c_i\,s_i\cdot\varphi\le\sum_ka_k\,x_k\cdot\varphi+\eta B_0$.
+
+(c) \emph{Discretizing the coefficients.}
+For each $k$ there is an integer $M_k\ge0$ with $dM_k\le a_k\le d(M_k+2)$.
+Then $M_k\le J$, so $M=(M_k)_k\in Q$.
+We have $S_M\ge\sum_ka_k\,x_k\cdot\varphi$, so $f\le S_M+\xi$ on $K$ by (a) and (b).
+Moreover $d\sum_k(M_k+2)\le\sum_ka_k+2Nd\le c'+2\delta$.
+
+(d) \emph{Testing.}
+We have $(f-S_M)^+\le\xi$ everywhere: otherwise $f(x)>0$ at some point where it fails, so $x\in K$, contradicting (c).
+So $e(M)\le\xi$, and the decision for $M$ cannot have been $e(M)>\xi$.
+Hence $M\in Q_{\mathrm{acc}}$, and $c \le c_M + \varepsilon/2 \le c'+2\delta+2\xi m/\gamma + \varepsilon/2 = c'+\varepsilon$.
+\end{proof}
+
+\begin{prop}[covering-props]
+Let $f,f' \in \Cc^+$, $\varphi,\psi \in P$, $a \ge 0$, and $s \in G$.
+\begin{enumerate}
+\item $(s\cdot f : \varphi) = (f : \varphi)$.
+\item $(af : \varphi) = a(f : \varphi)$.
+\item $(f + f' : \varphi) \le (f : \varphi) + (f' : \varphi)$.
+\item If $f \le f'$, then $(f : \varphi) \le (f' : \varphi)$.
+\item $(f : \varphi) \le (f : \psi) (\psi : \varphi)$.
+\item $\sup f / \sup \varphi \le (f : \varphi)$. In particular, $(f : \varphi) > 0$ if $f \in P$.
+\item \label{it:covering-pos} If $(f : \varphi) > 0$, then $f(x) > 0$ for some $x$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(1) If $f\le\sum_ic_i\,s_i\cdot\varphi$, then $s\cdot f\le\sum_ic_i\,(ss_i)\cdot\varphi$, with the same cost; apply this also to $s^{-1}$.
+
+(2) Since the goal is an equality of reals, we can decide whether $a = 0$ or $a > 0$. In the first case, both sides are equal to $0$. In the second case, we have $(af : \varphi) \le a(f:\varphi)$, and the reverse holds by applying this to $1/a$.
+
+(3) Concatenate coverings.
+
+(4) A covering of $f'$ covers $f$.
+
+(5) If $f\le\sum_ia_i\,r_i\cdot\psi$ and $\psi\le\sum_kb_k\,s_k\cdot\varphi$, then $f\le\sum_{i,k}a_ib_k\,(r_is_k)\cdot\varphi$, of cost $\sum_ia_i\sum_kb_k$.
+
+(6) This is \rlem{basic-cover}.
+
+(7) By \rlem{basic-cover}, there are $m$ and $\gamma>0$ such that $0<(f:\varphi)\le m\sup f/\gamma$.
+Hence $\sup f>0$, and we conclude by \rcor{sup-pos}.
+\end{proof}
+
+For the rest of this section we fix $f_0\in P$, which exists by \rcor{cutoff}.
+For $f\in\Cc^+$ and $\varphi\in P$ put
+\[\Lambda_\varphi(f)=\frac{(f:\varphi)}{(f_0:\varphi)}.\]
+By \rprop{covering-props}, $\Lambda_\varphi$ is left-invariant, positively homogeneous, subadditive and monotone, $\Lambda_\varphi(f_0)=1$, and
+\begin{equation}\label{eq:lambda-bounds}
+\frac1{(f_0:f)} \le \Lambda_\varphi(f) \qquad \text{for } f \in P, \qquad \Lambda_\varphi(f) \le (f:f_0) \qquad \text{for } f \in \Cc^+.
+\end{equation}
+
+The following lemma is a version of~\cite[Ch.~8, Lemma~1.10]{bishop-bridges} for topological groups.
+
+\begin{lem}[superadd][Approximate linearity]
+Let $f_1,\dots,f_n\in\Cc^+$, $M>0$ and $\varepsilon>0$.
+There is $V\in\nbh$ such that, for every $\varphi\in P$ supported in $V$ and all $\lambda_1,\dots,\lambda_n\in[0,M]$,
+\[ \Bigl|\Lambda_\varphi \Bigl(\sum_j\lambda_jf_j \Bigr)-\sum_j\lambda_j\Lambda_\varphi(f_j)\Bigr| \le \varepsilon. \]
+\end{lem}
+\begin{proof}
+By \rprop{covering-props}, we have $\Lambda_\varphi\bigl(\sum_j\lambda_jf_j\bigr) \le \sum_j\lambda_j\Lambda_\varphi(f_j)$.
+Thus, it is enough to show
+\[ \sum_j\lambda_j\Lambda_\varphi(f_j)\le\Lambda_\varphi\Bigl(\sum_j\lambda_jf_j\Bigr)+\varepsilon. \]
+
+Let $K$ be a totally bounded set supporting every $f_j$, and take $g\in\Cc^+$ with $0\le g\le1$ and $g=1$ on $K$ by \rcor{bump}.
+Let $C_0=1+\sum_j(f_j:f_0)+(g:f_0)$, $\delta=\varepsilon/(4C_0)$, and choose $\eta>0$ with $nM\eta\le1$ and $nM^2C_0\eta\le\varepsilon/2$.
+
+For $\lambda\in[0,M]^n$ put $F_\lambda=\sum_j\lambda_jf_j$, $D_\lambda=(F_\lambda+\delta g)\vee\delta$ and $h_{\lambda,j}=f_j/D_\lambda$.
+Since $D_\lambda\ge\delta$, we have $h_{\lambda,j}\in\Cc^+$, supported in $K$, and
+\begin{align*}
+|h_{\lambda,j}(x)-h_{\lambda,j}(y)|&=\Bigl|\frac{f_j(x)-f_j(y)}{D_\lambda(x)}+f_j(y)\frac{D_\lambda(y)-D_\lambda(x)}{D_\lambda(x)D_\lambda(y)}\Bigr|\\
+&\le\frac{|f_j(x)-f_j(y)|}{\delta}+\frac{\sup f_j}{\delta^2}|D_\lambda(x)-D_\lambda(y)|.
+\end{align*}
+Since $t\mapsto t\vee\delta$ is $1$-Lipschitz and $\lambda_i\le M$, we also have
+\[|D_\lambda(x)-D_\lambda(y)|\le M\sum_i|f_i(x)-f_i(y)|+\delta|g(x)-g(y)|.\]
+So there is $W\in\nbh$, independent of $\lambda$, which is a modulus of every $h_{\lambda,j}$ for $\eta$.
+By \rlem{uni-prop-gen}, there is $V\in\nbh$, independent of $\lambda$, such that $|h_{\lambda,j}(sv)-h_{\lambda,j}(s)|\le\eta$ for all $s \in G$, $v\in V$, $\lambda$ and $j$.
+Moreover $f_j=h_{\lambda,j}(F_\lambda+\delta g)$, because where $f_j(x)>0$ we have $x\in K$, $g(x)=1$ and $D_\lambda(x)=F_\lambda(x)+\delta g(x)$.
+We also have
+\begin{equation}\label{eq:hsum}
+\sum_j\lambda_jh_{\lambda,j}=F_\lambda/D_\lambda\le1.
+\end{equation}
+
+Let $\varphi\in P$ be supported in $V$.
+We first show that
+\begin{equation}\label{eq:superadd-covering}
+\sum_j\lambda_j(f_j:\varphi)\le(1+nM\eta)\,(F_\lambda+\delta g:\varphi).
+\end{equation}
+By definition, $(F_\lambda+\delta g:\varphi)$ is the infimum of the costs of $\varphi$-coverings of $F_\lambda+\delta g$.
+So it is enough to show that $\sum_j\lambda_j(f_j:\varphi)\le(1+nM\eta)\sum_ic_i$ for every such covering, that is, for all finite families $c_i\ge0$ and $s_i\in G$ with $F_\lambda+\delta g\le\sum_ic_i\,s_i\cdot\varphi$.
+Given such a covering, we claim that
+\[f_j\le\sum_ic_i\bigl(h_{\lambda,j}(s_i)+\eta\bigr)\,s_i\cdot\varphi.\]
+This is a pointwise inequality, so we may argue by cases.
+Since $f_j=h_{\lambda,j}(F_\lambda+\delta g)$, we have $f_j(x)\le h_{\lambda,j}(x)\sum_ic_i\varphi(s_i^{-1}x)$.
+For each $i$, either $\varphi(s_i^{-1}x)=0$, or $\varphi(s_i^{-1}x)>0$; in the latter case $s_i^{-1}x\in V$, so $x=s_iv$ with $v\in V$, and $h_{\lambda,j}(x)\le h_{\lambda,j}(s_i)+\eta$.
+This proves the claim.
+Hence $(f_j:\varphi)\le\sum_ic_i(h_{\lambda,j}(s_i)+\eta)$, and
+\[\sum_j\lambda_j(f_j:\varphi)\le\sum_ic_i\Bigl(\sum_j\lambda_jh_{\lambda,j}(s_i)+nM\eta\Bigr)\le(1+nM\eta)\sum_ic_i.\]
+The second inequality follows from \eqref{eq:hsum}.
+This proves \eqref{eq:superadd-covering}.
+
+By \rprop{covering-props}, $(F_\lambda+\delta g:\varphi)\le(F_\lambda:\varphi)+\delta(g:\varphi)$.
+So dividing \eqref{eq:superadd-covering} by $(f_0:\varphi)$, we get
+\[\sum_j\lambda_j\Lambda_\varphi(f_j)\le(1+nM\eta)\bigl(\Lambda_\varphi(F_\lambda)+\delta\Lambda_\varphi(g)\bigr).\]
+By \eqref{eq:lambda-bounds}, $\Lambda_\varphi(F_\lambda) \le (F_\lambda:f_0) \leq \sum_j\lambda_j(f_j:f_0)\le MC_0$ and $\Lambda_\varphi(g) \leq (g:f_0) \le C_0$.
+So the right-hand side is at most $\Lambda_\varphi(F_\lambda)+nM^2C_0\eta+2\delta C_0\le\Lambda_\varphi(F_\lambda)+\varepsilon$.
+\end{proof}
+
+The following lemma is a version of~\cite[Ch.~8, Lemma~1.11]{bishop-bridges}; the pruning step at the end is needed because, unlike Bishop's, our net points need not lie in the support.
+
+\begin{lem}[translate-approx][Approximation by translates]
+Let $f\in\Cc^+$ be supported in a totally bounded $K$, let $0<\varepsilon<\alpha$, and let $W\in\nbh$ be such that $|f(xw)-f(x)|\le\varepsilon$ for all $x\in G$ and $w\in W$.
+Let $g\in P$ be supported in $W$, and let $U\in\nbh$.
+Then there are $s_1,\dots,s_n\in KU$ and reals $c_1,\dots,c_n\ge0$ with
+\[\Bigl|f(x)-\sum_ic_i\,(s_i\cdot g)(x)\Bigr|\le\alpha\qquad\text{for all }x\in G.\]
+\end{lem}
+\begin{proof}
+\emph{The kernel.}
+Let $\check g(y)=g(y^{-1})$; then $\check g\in P$ by \rlem{cc-closed}.
+For all $s,x$ we have $g(s^{-1}x)=\check g(x^{-1}s)=(x\cdot\check g)(s)$, and
+\begin{equation}\label{eq:kernel}
+(f(x)-\varepsilon)\,g(s^{-1}x)\le f(s)\,g(s^{-1}x)\le(f(x)+\varepsilon)\,g(s^{-1}x).
+\end{equation}
+Indeed, if $g(s^{-1}x)>0$, then $x=sw$ with $w\in W$, so $|f(x)-f(s)|\le\varepsilon$.
+Reading \eqref{eq:kernel} as inequalities between functions of $s$ in $\Cc^+$, we get $(f(x)-\varepsilon)^+\,(x\cdot\check g)\le f\,(x\cdot\check g)\le(f(x)+\varepsilon)\,(x\cdot\check g)$, since $f\,(x\cdot\check g)\ge0$.
+Applying $\Lambda_\psi$ for $\psi\in P$, which is monotone, positively homogeneous and left-invariant, and using $(f(x)-\varepsilon)\Lambda_\psi(\check g)\le(f(x)-\varepsilon)^+\Lambda_\psi(\check g)$, we get
+\begin{equation}\label{eq:kernel-int}
+\bigl|f(x)\,\Lambda_\psi(\check g)-\Lambda_\psi(f\,(x\cdot\check g))\bigr|\le\varepsilon\,\Lambda_\psi(\check g)\qquad\text{for all }x \in G\text{ and }\psi \in P.
+\end{equation}
+
+\emph{Discretizing.}
+Let $\eta>0$ and $\varepsilon_1>0$ be such that $(\varepsilon_1+\eta(f:f_0))(f_0:\check g)\le(\alpha-\varepsilon)/4$.
+By \rcor{uni-prop}, choose a symmetric $V'\in\nbh$ with $V'\subseteq U$ and $|\check g(yv)-\check g(y)|\le\eta$ for all $y$ and $v\in V'$.
+Take $a_1,\dots,a_n$ and $h_1,\dots,h_n$ for $K$ and $V'$ by \rprop{unity-part}; padding with $h_i=0$, we may assume $n\ge1$.
+Then $f=\sum_ih_if$, since $\sum_ih_i=1$ on $K$.
+Put $\beta_i(x) = \check g(x^{-1}a_i) = g(a_i^{-1}x) \le \sup g$.
+If $h_i(s)>0$, then $s=a_iv$ with $v\in V'$, so $|\check g(x^{-1}s)-\beta_i(x)|\le\eta$.
+Hence, as functions of $s$,
+\[\Bigl|f\,(x\cdot\check g)-\sum_i\beta_i(x)\,h_if\Bigr|\le\eta\sum_ih_if=\eta f.\]
+Apply \rlem{superadd} to $h_1f,\dots,h_nf$ with $M=\sup g$ and $\varepsilon_1$, and let $\psi\in P$ be supported in the resulting neighborhood.
+By monotonicity, subadditivity and \rlem{superadd}, for every $x$,
+\[\Bigl|\Lambda_\psi(f\,(x\cdot\check g))-\sum_i\beta_i(x)\Lambda_\psi(h_if)\Bigr|\le\varepsilon_1+\eta\Lambda_\psi(f)\le\varepsilon_1+\eta(f:f_0).\]
+Let $c_i=\Lambda_\psi(h_if)/\Lambda_\psi(\check g)\ge0$; these are reals by \rprop{located}.
+Dividing by $\Lambda_\psi(\check g)\ge1/(f_0:\check g)$ and combining with \eqref{eq:kernel-int},
+\[\Bigl|f(x)-\sum_ic_i\,(a_i\cdot g)(x)\Bigr|\le\varepsilon+\frac{\alpha-\varepsilon}4\qquad\text{for all }x.\]
+
+\emph{Pruning.}
+Let $\zeta=(\alpha-\varepsilon)/(2n\sup g)$, and split $c_i>0$ or $c_i<\zeta$ for each $i$.
+If $c_i>0$, then $(h_if:\psi)>0$, so $h_i(x)f(x)>0$ for some $x$ by \rprop{covering-props}.\eqref{it:covering-pos}.
+Then $x\in K$ and $x\in a_iV'$, so $a_i\in KV'^{-1}=KV'\subseteq KU$.
+Dropping the terms with $c_i<\zeta$ changes the sum by at most $n\zeta\sup g=(\alpha-\varepsilon)/2$.
+The remaining $a_i$ are the required $s_i$, and the total error is at most $\varepsilon+3(\alpha-\varepsilon)/4\le\alpha$.
+\end{proof}
+
+The following lemma is~\cite[Ch.~8, Lemma~1.16]{bishop-bridges}, adapted to topological groups.
+
+\begin{lem}[two-sided][Two-sided approximation]
+Let $f,f'\in\Cc^+$ be supported in a totally bounded $K$.
+There is $h\in\Cc^+$ such that, for every $\delta > 0$, there are $\varphi\in P$ and finite sums $S=\sum_ic_i\,s_i\cdot\varphi$, $S'=\sum_jd_j\,t_j\cdot\varphi$ with $c_i,d_j\ge0$ and
+\[f\le S\le f+\delta h,\qquad f'\le S'\le f'+\delta h.\]
+\end{lem}
+\begin{proof}
+By \rcor{bump}, take $\tilde h\in\Cc^+$ with $0\le\tilde h\le1$, $\tilde h=1$ on $K$, supported in a totally bounded $K_1$.
+Again by \rcor{bump}, take $U\in\nbh$ and $h$ with $0\le h\le1$ and $h=1$ on $K_1U$.
+
+Let $\delta > 0$, $F=f+(\delta/2)\tilde h$ and $F'=f'+(\delta/2)\tilde h$, both supported in $K_1$.
+By \rcor{uni-prop}, take $W\in\nbh$ with $|F(xw)-F(x)|\le\delta/8$ and $|F'(xw)-F'(x)|\le\delta/8$ for $w\in W$.
+Take $U'\in\nbh$ with $U'U'\subseteq U$, and $\varphi\in P$ supported in $W\cap U'$.
+By \rlem{translate-approx} with $\varepsilon=\delta/8$ and $\alpha=\delta/4$, applied to $F$ and to $F'$ with the same $g=\varphi$, there are $S=\sum_ic_i\,s_i\cdot\varphi$ with $s_i\in K_1U'$ and $|F-S|\le\delta/4$, and similarly $S'$.
+
+First, we have $f\le S$: otherwise $f(x)>S(x)$ for some $x$, so $f(x)>0$, $x\in K$ and $\tilde h(x)=1$; then $S(x)\ge F(x)-\delta/4=f(x)+\delta/4$, a contradiction.
+
+Next, we have $S\le f+\delta h$: otherwise $S(x)>f(x)+\delta h(x)\ge0$, so some term $c_i\varphi(s_i^{-1}x)$ is positive.
+Then $x\in s_iU'\subseteq K_1U'U'\subseteq K_1U$, so $h(x)=1$, and $S(x)\le F(x)+\delta/4 \le f(x)+3\delta/4 \le f(x)+\delta h(x)$, a contradiction.
+
+The same argument applies to $f'$ and $S'$.
+\end{proof}
+
+For $f,h\in\Cc^+$ and $\delta>0$, a \emph{$(\delta,h)$-approximation} of $f$ consists of $\psi\in P$ and finite sums $S=\sum_ic_i\,s_i\cdot\psi$ and $S_0=\sum_jd_j\,t_j\cdot\psi$ with $c_i,d_j\ge0$ and
+\[f\le S\le f+\delta h,\qquad f_0\le S_0\le f_0+\delta h.\]
+We write $c=\sum_ic_i$ and $d=\sum_jd_j$.
+By \rlem{two-sided} applied to $f$ and $f_0$, for every $f\in\Cc^+$ there is $h\in\Cc^+$ such that $f$ has a $(\delta,h)$-approximation for every $\delta>0$.
+
+\begin{lem}[compare][Comparison]
+Let $\Lambda : \Cc^+ \to \mathbb{R}$ be left-invariant, positively homogeneous, subadditive and monotone, with $\Lambda(f_0)=1$.
+Let $f,h\in\Cc^+$, let $(\psi,S,S_0)$ be a $(\delta,h)$-approximation of $f$, and let $\eta\ge0$ be such that
+\[c\,\Lambda(\psi)\le\Lambda(S)+\eta\qquad\text{and}\qquad d\,\Lambda(\psi)\le\Lambda(S_0)+\eta.\]
+Then $d>0$ and, with $\rho=\eta+\delta(h:f_0)$,
+\[\Bigl|\Lambda(f)-\frac cd\Bigr|\le\rho\,\bigl(1+(f:f_0)+\rho\bigr).\]
+\end{lem}
+\begin{proof}
+If $g\le\sum_kb_k\,r_k\cdot f_0$, then $\Lambda(g)\le\sum_kb_k\Lambda(f_0)=\sum_kb_k$.
+Thus, $\Lambda(g)\le(g:f_0)$ for all $g\in\Cc^+$.
+
+Let $\lambda=\Lambda(\psi)$; we have $\Lambda(0)=0$, so $\lambda\ge0$ by monotonicity.
+By subadditivity, homogeneity and left invariance, $\Lambda(S)\le c\lambda$ and $\Lambda(S_0)\le d\lambda$.
+By monotonicity and subadditivity, $\Lambda(f)\le\Lambda(S)\le\Lambda(f)+\delta\Lambda(h)\le\Lambda(f)+\delta(h:f_0)$, and similarly $1\le\Lambda(S_0)\le1+\delta(h:f_0)$.
+Together with the hypothesis, $|\Lambda(f)-c\lambda|\le\rho$ and $1\le d\lambda\le1+\rho$.
+In particular $d\lambda>0$, so $d>0$, and $c/d\le c\lambda\le\Lambda(f)+\rho\le(f:f_0)+\rho$.
+Hence
+\[\Bigl|\Lambda(f)-\frac cd\Bigr|\le|\Lambda(f)-c\lambda|+\frac cd\,|d\lambda-1|\le\rho+\bigl((f:f_0)+\rho\bigr)\rho.\qedhere\]
+\end{proof}
+
+\begin{lem}[haar-cauchy][Convergence]
+For $f\in\Cc^+$ and $\varepsilon>0$ there are $r \in \mathbb{R}$ and $V\in\nbh$ such that $|\Lambda_\varphi(f)-r|\le\varepsilon$ for every $\varphi\in P$ supported in $V$.
+\end{lem}
+\begin{proof}
+Take $h\in\Cc^+$ such that $f$ has a $(\delta,h)$-approximation for every $\delta>0$.
+Choose $\sigma>0$ with $\sigma\,(1+(f:f_0)+\sigma)\le\varepsilon$ and $\delta>0$ with $\delta(h:f_0)\le\sigma/2$, and a $(\delta,h)$-approximation $(\psi,S,S_0)$ of $f$.
+Apply \rlem{superadd} to the functions $s_i\cdot\psi$ and $t_j\cdot\psi$, with $M=1+\max_{i,j}(c_i,d_j)$ and $\sigma/2$, and let $V$ be the resulting neighborhood.
+Let $\varphi\in P$ be supported in $V$.
+Taking the coefficients $c_i$ for the $s_i\cdot\psi$ and $0$ for the $t_j\cdot\psi$, and using left invariance, we get $c\,\Lambda_\varphi(\psi)\le\Lambda_\varphi(S)+\sigma/2$, and similarly $d\,\Lambda_\varphi(\psi)\le\Lambda_\varphi(S_0)+\sigma/2$.
+Thus, $\Lambda_\varphi$ satisfies the hypotheses of \rlem{compare} with $\eta=\sigma/2$ and $\rho=\sigma/2+\delta(h:f_0)\le\sigma$.
+So $|\Lambda_\varphi(f)-c/d|\le\sigma(1+(f:f_0)+\sigma)\le\varepsilon$, and we take $r=c/d$.
+\end{proof}
+
+\begin{defn}[haar-integral]
+Let $f\in\Cc^+$.
+For $V\in\nbh$, the sets $\{\Lambda_\varphi(f):\varphi\in P\text{ supported in }V\}$ are inhabited by \rcor{cutoff}, and they form a filter base on $\mathbb{R}$.
+By \rlem{haar-cauchy}, this filter base is Cauchy.
+We define
+\[I(f)=\lim_{\varphi\to1}\Lambda_\varphi(f)\]
+to be its limit.
+Thus, for every $\varepsilon>0$ there is $V\in\nbh$ such that $|I(f)-\Lambda_\varphi(f)|\le\varepsilon$ for every $\varphi\in P$ supported in $V$.
+\end{defn}
+
+Finally, we are ready to prove the existence and uniqueness of the Haar integral.
+
+\begin{thm}[haar-exists][Existence]
+$I$ extends uniquely to a left Haar integral on $G$ with $I(f_0)=1$.
+\end{thm}
+\begin{proof}
+Let $f,f'\in\Cc^+$, $a\ge0$, $s\in G$ and $\varepsilon>0$.
+By \rdefn{haar-integral} and \rlem{superadd} (with $n=2$ and $M=1$) there is $\varphi\in P$ for which $I(f)$, $I(f')$, $I(f+f')$, $I(af)$ and $I(s\cdot f)$ are within $\varepsilon$ of $\Lambda_\varphi(f)$, $\Lambda_\varphi(f')$, $\Lambda_\varphi(f+f')$, $\Lambda_\varphi(af)$ and $\Lambda_\varphi(s\cdot f)$, and moreover $|\Lambda_\varphi(f+f')-\Lambda_\varphi(f)-\Lambda_\varphi(f')|\le\varepsilon$.
+Since $\Lambda_\varphi(af)=a\Lambda_\varphi(f)$, $\Lambda_\varphi(s\cdot f)=\Lambda_\varphi(f)$, $\Lambda_\varphi(f)\ge0$ and $\Lambda_\varphi(f_0)=1$, and $\varepsilon$ is arbitrary, we get on $\Cc^+$:
+\[I(f+f')=I(f)+I(f'),\quad I(af)=aI(f),\quad I(s\cdot f)=I(f),\quad I(f)\ge0,\quad I(f_0)=1.\]
+For $f\in\Cc(G)$ put $I(f)=I(f^+)-I(f^-)$.
+If $f=p-q$ with $p,q\in\Cc^+$, then $p+f^-=q+f^+$, so $I(p)-I(q)=I(f)$ by additivity.
+This makes $I$ additive on $\Cc(G)$, hence $I(-f)=-I(f)$, and homogeneous for all real $a$, writing $a=a^+-a^-$ and using homogeneity for $a^\pm\ge0$ on $f^+$ and $f^-$.
+It is positive, left-invariant because $(s\cdot f)^\pm=s\cdot f^\pm$, and nontrivial because $I(f_0)=1$.
+Any additive extension must satisfy $I(f)=I(f^+)-I(f^-)$, which gives uniqueness.
+\end{proof}
+
+\begin{thm}[haar-unique][Uniqueness]
+Let $J$ be a left Haar integral on $G$.
+Then $J(f_0)>0$ and $J=J(f_0)\,I$.
+\end{thm}
+\begin{proof}
+If $e\le\sum_kc_k\,r_k\cdot f_0$, then $J(e)\le\sum_kc_kJ(f_0)$ by positivity and left invariance; so $J(e)\le(e:f_0)J(f_0)$ for $e\in\Cc^+$.
+By nontriviality there is $f_1$ with $J(f_1)>0$.
+Then $0<J(f_1)\le J(f_1^+)\le(f_1^+:f_0)J(f_0)$, so $J(f_0)>0$.
+
+Hence $J/J(f_0)$ satisfies the hypotheses of \rlem{compare} on $\Cc^+$, and so does $I$ by \rthm{haar-exists}.
+For $\Lambda=J/J(f_0)$ and for $\Lambda=I$, additivity and left invariance give $c\,\Lambda(\psi)=\Lambda(S)$ and $d\,\Lambda(\psi)=\Lambda(S_0)$ for every $(\delta,h)$-approximation, so we may take $\eta=0$.
+Let $f\in\Cc^+$, and take $h\in\Cc^+$ such that $f$ has a $(\delta,h)$-approximation for every $\delta>0$.
+Let $\delta>0$, and take such an approximation.
+With $\rho=\delta(h:f_0)$, \rlem{compare} gives
+\[\Bigl|\frac{J(f)}{J(f_0)}-I(f)\Bigr|\le2\rho\,\bigl(1+(f:f_0)+\rho\bigr).\]
+Since $\delta$ is arbitrary, $J(f)=J(f_0)I(f)$ on $\Cc^+$, and hence on $\Cc(G)$.
+\end{proof}
+
+\bibliographystyle{amsplain}
+\bibliography{ref}
+
+\end{document}
