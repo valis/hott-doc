@@ -85,7 +85,7 @@ Constructive measure theory goes back to Bishop~\cite{bishop} and Bishop and Che
 Their theory uses countable choice throughout: integrable functions are given by sequences, measurable sets are complemented sets, and many existence proofs select a sequence of witnesses from a $\forall\exists$ statement.
 Richman~\cite{richman-choice} argued that constructive mathematics should be developed without countable choice, and named measure theory as one of the main challenges for such a development.
 Avoiding choice is not only a matter of taste: countable choice fails in many sheaf models, and it is not validated by some type theories used for formalization.
-In this paper we develop Lebesgue integration, the measure ring of an integral, and the Lebesgue spaces $\Lp^p$ for $0 \le p \le \infty$ without countable or dependent choice.
+In this paper we develop Lebesgue integration, the measure ring of an integral, and the Lebesgue spaces $\Lp^p$ for $p = 0$ and $1 \le p \le \infty$, including their duality, without countable or dependent choice.
 
 The first question to address is what should serve as the basic objects of study in integration theory.
 Classically, one starts with a measure and then uses it to construct the integral and the associated Lebesgue spaces $\Lp^p$.
@@ -98,7 +98,7 @@ The space $\Lone$ of integrable functions can then be defined as the completion 
 Although this approach to measure theory behaves better constructively than the classical one based on $\sigma$-algebras, it still has a limitation.
 We therefore take a different approach, using \emph{integration spaces} as our basic objects, an idea that goes back to Daniell~\cite{daniell}.
 Every measure ring gives rise to an integration space, and every integration space has an associated measure ring.
-Classically, nothing is lost by working with measure rings, but without choice we do not know whether every integration space comes from its measure ring.
+Classically, nothing is lost by working with measure rings, at least under a mild regularity condition, but without choice we do not know whether every complete regular integration space comes from its measure ring.
 This is the reason we choose integration spaces, rather than measure rings, as our basic objects.
 
 The next question is what structure an integral should be defined on.
@@ -111,19 +111,24 @@ We use an abstract version of this operation: a map $\tau \colon L \to L$ such t
 \[ a \wedge \tau b \le \tau a \le a \]
 for all $a,b \in L$.
 On the positive cone, this is the first of the three axioms by which Ball~\cite{ball-truncated} defines truncated $\ell$-groups.
-An \emph{integration space} is a Riesz space with such a map $\tau$ together with a positive linear functional $I$.
-Its completion with respect to the seminorm $I|f|$ is the space $\Lone(I)$ of integrable functions.
+We call a Riesz space with such a map a \emph{$\tau$-Riesz space}.
+An \emph{integration space} $(L,I)$ is a $\tau$-Riesz space $L$ together with a positive linear functional $I \colon L \to \mathbb{R}$.
+Its completion with respect to the seminorm $I|f|$ is the space $\Lone(I)$ of integrable functions, which is again an integration space.
+An integration space is \emph{regular} if, for every $f \ge 0$, the integrals of the truncations $f \wedge \delta$ and $f \wedge M$, defined in terms of $\tau$, tend to $0$ as $\delta \to 0$ and to $I(f)$ as $M \to \infty$, respectively.
+This mild continuity condition is satisfied by our examples and is preserved by completion.
 
 \subsection{Integrals and measures}
 
-An element $e$ of $\Lone(I)$ is \emph{Boolean} if $\tau(2e) = e$; classically, these are exactly the characteristic functions of integrable sets.
-The Boolean elements form a complete measure ring $\Char(L)$, the \emph{measure ring of $I$}.
-Conversely, every measure ring $B$ yields an integration space of simple functions, with an integral given by the measure.
+An element $e$ of an integration space $(L,I)$ is \emph{Boolean} if $\tau(2e) = e$; classically, the Boolean elements of $\Lone(I)$ are exactly the characteristic functions of integrable sets.
+The Boolean elements form a measure ring $\Char(L)$, the \emph{measure ring of $(L,I)$}, with the measure given by $I$; it is complete if $(L,I)$ is.
+Conversely, every measure ring $B$ yields an integration space $\Simp(B)$ of simple functions, with an integral given by the measure.
+We write $\Lone(\Simp(B))$ for its completion.
 We show that these constructions are almost inverse to each other.
-Passing from a complete measure ring to its integral and back gives an isomorphism $B \cong \Char(\Lone(B))$.
-In the other direction, we obtain an isometric embedding of $\Lone(\Char(L))$ into $\Lone(I)$, which is the identity on Boolean elements.
-These constructions are functorial, and they exhibit the category of complete measure rings as a coreflective full subcategory of the category of complete integration spaces.
-Classically, every complete integration space that is \emph{regular}, a mild continuity condition satisfied by our examples, lies in this subcategory: the embedding above is an isomorphism.
+
+Passing from a complete measure ring to its integral and back gives an isomorphism $B \cong \Char(\Lone(\Simp(B)))$.
+In the other direction, for every complete integration space $L$, we obtain an isometric embedding of $\Lone(\Simp(\Char(L)))$ into $L$, which is the identity on Boolean elements.
+These constructions are functorial, and they exhibit the category of complete measure rings as a coreflective full subcategory of the category of complete integration spaces, and also of its full subcategory of regular ones.
+Classically, every complete regular integration space comes from a measure ring: the embedding above is an isomorphism.
 Constructively and without choice, we do not know whether this is true.
 
 The main example where this question arises is the Haar integral on a locally compact and completely regular topological group~\cite{isaev-haar}, which is a regular integration space.
@@ -145,28 +150,40 @@ It assigns to every tuple $f = (f_1,\dots,f_n)$ of elements and every function $
 This assignment is compatible with the structure: for fixed $f$, the map $\varphi \mapsto \varphi(f)$ is a Riesz homomorphism, the coordinate projections give back the $f_i$, the function $x \mapsto x \wedge 1$ gives the truncation, and composition of functions corresponds to substitution.
 It follows that $\varphi \le \psi$ on $\mathbb{R}^n$ implies $\varphi(f) \le \psi(f)$, so inequalities between real functions transfer to inequalities between elements, as in the classical case.
 
-The whole of $\Lone(I)$ is not the natural domain of a functional calculus, since, for example, the product of two integrable functions need not be integrable.
-The natural domain is the subspace of \emph{bounded} elements of $\Lone(I)$, those $f$ with $\tau_M|f| = |f|$ for some $M$, where $\tau_M f = M\tau(f/M)$.
+We construct the functional calculus for $\tau$-Riesz spaces, without reference to an integral.
+We need two assumptions on such a space: every element $f$ is \emph{bounded}, that is, $\tau_M|f| = |f|$ for some $M$, where $\tau_M f = M\tau(f/M)$, and the space is \emph{boundedly complete}, that is, the uniform norm $\|f\|_\infty$, the infimum of all such $M$, vanishes only at $f = 0$, and the sets $\{ f \mid |f| \le s \}$ are complete with respect to it.
+To construct the functional calculus, we adjoin a unit to the space and apply the constructive Stone--Yosida representation~\cite{coquand-spitters-sy,coquand-stone}; bounded completeness ensures that the resulting elements lie in the space itself rather than in an extension of it.
+The functional calculus is defined for functions that are uniformly continuous on bounded sets and linearly bounded at $0$.
+This class includes products and the powers $|x|^p$ for $p \ge 1$.
+
+The whole of $\Lone(I)$ is not the natural domain of this functional calculus, since, for example, the product of two integrable functions need not be integrable.
+The natural domain is the subspace of bounded elements of $\Lone(I)$ for a regular $I$.
 We call integration spaces of this form \emph{full}.
-They can also be characterized intrinsically: every element is bounded, the space is separated, and its unit ball is complete in the $\Lone$-norm.
-If $I$ is regular, the full subspace is dense in $\Lone(I)$, so nothing is lost by passing to it.
-On a full space we construct a functional calculus for a certain class of functions that includes products and the powers $|x|^p$ for $p \ge 1$.
-To do so, we adjoin a unit to the space and apply the constructive Stone--Yosida representation~\cite{coquand-spitters-sy,coquand-stone}; completeness of bounded sets ensures that the resulting elements lie in the space itself rather than in an extension of it.
+They can also be characterized intrinsically: these are the regular integration spaces in which every element is bounded, $I|f| = 0$ implies $f = 0$, and the set of elements bounded by $1$ is complete in the $\Lone$-norm.
+
+The full subspace is dense in $\Lone(I)$, so nothing is lost by passing to it: the categories of full integration spaces and of complete regular integration spaces are equivalent.
+Every full space is boundedly complete, so it has a functional calculus.
 The transfer of inequalities gives H\"older's and Minkowski's inequalities, so $\|f\|_p = I(|f|^p)^{1/p}$ is a norm on a full space for $1 \le p < \infty$.
 The space $\Lp^p(I)$ is defined as the completion of the full space with respect to this norm; for $p = 1$ it is $\Lone(I)$ again.
 
-All the spaces $\Lp^p(I)$ embed into a common space $\Lp^0(I)$ of measurable elements, the completion of $L$ with respect to convergence in measure.
+All the spaces $\Lp^p(I)$ embed into a common space $\Lp^0(I)$ of measurable elements, the completion of the full space with respect to convergence in measure.
 Following Spitters~\cite{spitters-choice}, we define convergence in measure by a family of pseudometrics, which allows infinite integrals, such as Haar integrals on non-compact groups.
-Inside $\Lp^0(I)$ we characterize each $\Lp^p(I)$, which allows us to compare different exponents.
+The functional calculus extends to $\Lp^0(I)$, where every function that is uniformly continuous on bounded sets acts.
+In particular, $\Lp^0(I)$ is a commutative algebra with a unit, and $|u|^p$ is defined for all $u \in \Lp^0(I)$ and $p > 0$.
+This allows us to characterize $\Lp^p(I)$ as in the classical definition: it consists of those $u \in \Lp^0(I)$ for which $|u|^p$ belongs to $\Lone(I)$.
+We use this characterization to compare different exponents and to describe a class of functions that induce continuous maps between the spaces $\Lp^p(I)$, which gives the general form of H\"older's inequality.
 The space $\Lp^\infty(I)$ is the space of bounded elements of $\Lp^0(I)$.
-Its norm, the essential supremum, is in general not located: it is only an upper real.
+It is a commutative Banach algebra, and its intersection with $\Lone(I)$ is the full space that we started with.
+The norm of $\Lp^\infty(I)$ is in general not located: it is only an upper real.
 So $\Lp^\infty(I)$ is a normed space only in a weaker sense than Bishop's.
 
 Duality also needs some care.
-Constructively, the norm of a bounded linear functional need not exist as a real number, so we consider \emph{normable} functionals, those whose norm exists.
+Constructively, the norm of a bounded linear functional is in general only an upper real, so we consider \emph{normable} functionals, those whose norm exists as a real number.
 We show that $\Lp^q(I)$ is isometrically isomorphic to the space of normable functionals on $\Lp^p(I)$ for $1 < p < \infty$ and $1/p + 1/q = 1$.
-For $p = 1$, the same holds for $\Lp^\infty(I)$, provided we use \emph{locally normable} functionals instead.
-As an application of the case $p = 1$, we obtain a Radon--Nikodym theorem for integrals dominated by a multiple of $I$.
+The proof follows the classical argument via uniform convexity.
+For $p = 1$, the norm of $\Lp^\infty(I)$ is itself only an upper real, so the functionals defined by its elements need not be normable.
+Instead, we show that $\Lp^\infty(I)$ is isometrically isomorphic to the space of \emph{locally normable} functionals on $\Lone(I)$: those functionals $\Lambda$ for which $u \mapsto \Lambda(hu)$ is a normable functional on $\Lp^2(I)$ for every $h \ge 0$ in the full space.
+As an application of the case $p = 1$, we obtain a Radon--Nikodym theorem for integrals dominated by a multiple of $I$: such an integral has a density in $\Lp^\infty(I)$ if and only if it is locally normable as a functional on $\Lone(I)$.
 
 \subsection{Related work}
 
@@ -176,7 +193,7 @@ Coquand and Palmgren~\cite{coquand-palmgren} introduced measure rings, Boolean r
 We add the passage from an integral to its measure ring and the comparison of the two round trips.
 Spitters~\cite{spitters-choice} develops integration on $f$-algebras without choice, including $\Lp^0$, $\Lp^2$ and a Radon--Nikodym theorem.
 We borrow from him the idea of comparing Lebesgue spaces inside $\Lp^0$, and the pseudometrics defining convergence in measure.
-Our setting differs in that we assume no multiplication and no unit, our functional calculus produces elements of a full integration space itself rather than of an extension, and we treat all exponents, including $p = \infty$, and duality.
+Our setting differs in that we assume no multiplication and no unit, our functional calculus produces elements of a full integration space itself rather than of an extension, and we treat all exponents $1 \le p \le \infty$ and their duality.
 Coquand and Spitters~\cite{coquand-spitters-val} and Vickers~\cite{vickers-integrals} relate integrals to valuations on locales; we do not pursue this connection here.
 
 \subsection{Conventions}
@@ -193,7 +210,12 @@ Two real numbers $x,y$ are \emph{apart}, written $x \mathrel\# y$, if $x - y$ is
 The statement $x \le y$ is equivalent to $\neg(y < x)$, so it is $\neg\neg$-stable.
 Hence, when the goal is an inequality or an equality between reals, we may argue by case distinctions such as $x \le 0 \vee x \ge 0$.
 
-% TODO: outline of the paper, once the section structure is fixed.
+\subsection{Outline}
+
+In Section~\ref{sec:integrals}, we define integration spaces and measure rings, construct each of them from the other, and compare the resulting categories.
+In Section~\ref{sec:calculus}, we construct the functional calculus on boundedly complete $\tau$-Riesz spaces using the Stone--Yosida representation.
+In Section~\ref{sec:lebesgue}, we introduce full integration spaces, define the spaces $\Lp^p$ for $1 \le p < \infty$, $\Lp^0$, and $\Lp^\infty$, extend the functional calculus to them, and compare them with each other.
+In Section~\ref{sec:duality}, we describe the duals of the spaces $\Lp^p$ for $1 \le p < \infty$ and prove the Radon--Nikodym theorem.
 
 \subsection{Use of AI}
 
@@ -202,6 +224,7 @@ This includes editorial assistance as well as substantive mathematical contribut
 The author has checked all the results and takes full responsibility for the content of the paper.
 
 \section{Integrals and measures}
+\label{sec:integrals}
 
 In this section, we define integration spaces and compare them to measure rings as defined in Coquand and Palmgren~\cite{coquand-palmgren}.
 In particular, we show that (complete) measure rings form a coreflective subcategory of (complete) integration spaces.
@@ -793,6 +816,7 @@ We do not know whether, constructively, they belong in general to the full subca
 This again suggests that we do need to work with integrals rather than measures.
 
 \section{Functional calculus}
+\label{sec:calculus}
 
 In this section, we define a functional calculus on a $\tau$-Riesz space, which allows us to treat its elements as if they were real-valued functions.
 To construct the functional calculus, we use the Stone--Yosida theorem, which applies to a Riesz space with a strong unit.
@@ -1138,6 +1162,7 @@ The corresponding inequalities of real numbers are either elementary or standard
 \end{proof}
 
 \section{Lebesgue spaces}
+\label{sec:lebesgue}
 
 In this section, we define $\Lp^p$ spaces as completions of certain integration spaces under the $\Lp^p$-norm.
 To define the $\Lp^p$-norm, we need the functional calculus on the underlying $\tau$-Riesz space of the integration space.
