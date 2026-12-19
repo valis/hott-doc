@@ -63,7 +63,7 @@
 \author{Valery Isaev}
 
 \begin{abstract}
-We develop Lebesgue integration constructively and without countable or dependent choice.
+We develop Lebesgue integration constructively, without countable or dependent choice.
 Following Daniell, we take the integral as primary.
 An \emph{integration space} is a Riesz space with a truncation satisfying Ball's axiom, together with a positive linear functional.
 Its completion is the space $\Lone$, and the associated measure is the metric Boolean ring of Boolean elements of $\Lone$.
@@ -165,6 +165,7 @@ Duality also needs some care.
 Constructively, the norm of a bounded linear functional need not exist as a real number, so the dual of a normed space consists of the \emph{normable} functionals, those whose norm exists.
 We show that $\Lp^q(I)$ is isometrically isomorphic to the dual of $\Lp^p(I)$ for $1 < p < \infty$ and $1/p + 1/q = 1$.
 For $p = 1$, the dual is $\Lp^\infty(I)$, provided we use the larger class of \emph{locally normable} functionals.
+As an application of the case $p = 1$, we obtain a Radon--Nikodym theorem for integrals dominated by a multiple of $I$.
 
 \subsection{Related work}
 
@@ -877,7 +878,7 @@ If $1$ is a strong unit, then this $\tau$-Riesz space is bounded since $\tau_n a
 For this $\tau$-Riesz space, \axref{T3} is equivalent to \axref{Ar}.
 
 Let $L$ be a $\tau$-Riesz space.
-We put an order on $\overline{L} = L \oplus \mathbb{Q} 1$: define $(a,r) \le (b,s)$ by $a-b \preceq s-r$.
+We put an order on $\overline{L} = L \oplus \mathbb{Q}$: define $(a,r) \le (b,s)$ by $a-b \preceq s-r$.
 Equivalently, $(a,r) \ge 0$ means the following:
 \begin{itemize}
 \item if $r>0$: $\tau_r(a^-)=a^-$;
@@ -1131,8 +1132,8 @@ If $f$ is bounded by $M$, then $|f|^p\le M^{p-1}|f|$.
 \end{enumerate}
 \end{cor}
 \begin{proof}
-Each item except the last one is an inequality or identity between functions in $\Cz$ that holds on $\mathbb{R}^n$, or on the box given by the bounds.
-The corresponding real inequalities are either elementary or standard.
+Each item is an inequality or identity between functions in $\Cz$ that holds on $\mathbb{R}^n$, or on the box given by the bounds.
+The corresponding inequalities of real numbers are either elementary or standard.
 \end{proof}
 
 \section{Lebesgue spaces}
@@ -1512,6 +1513,18 @@ The map $c_h : \Lp^0(I) \to \Lp^0(I)$ is continuous and maps the dense subspace 
 Hence, it maps $\Lp^0(I)$ into the closure of $L_h$, which is $L_h$ itself.
 If $|u| \le h$, then $u = c_h(u) \in L_h \subseteq L$.
 The second claim follows from the first one since $|c_h(u)| \le h$.
+\end{proof}
+
+\begin{cor}[L0-norm]
+Let $h \in L^+$ and $u \in \Lp^0(I)$.
+Then $|u| \wedge h \in L$ and $\norm{u}_h = I(|u| \wedge h)$.
+In particular, $|u| \le |v|$ implies $\norm{u}_h \le \norm{v}_h$.
+\end{cor}
+\begin{proof}
+By \rlem{clip}, $|u| \wedge h \in L$.
+For $u \in L$, we have $\norm{u}_h = \norm{|u| \wedge h}_h$.
+Both sides are continuous in $u$, so this holds for all $u \in \Lp^0(I)$.
+The right side equals $I(|u| \wedge h)$ by the definition of $\norm{\cdot}_h$ on $L$.
 \end{proof}
 
 \begin{cor}[clip-Lp]
@@ -2047,9 +2060,7 @@ By \rcor{L0-alg}.\eqref{it:L0-unit}, $\tau_q |u| = q (|u|/q \wedge 1) = |u| \wed
 Hence, $\tau_q |u| = |u|$ if and only if $|u| \le q$.
 
 \eqref{it:linf-meas}
-For $f \in L$, we have $\tau_\varepsilon |f| \wedge h \le \tau_\varepsilon h$ by (T), so $\norm{\tau_\varepsilon |f|}_h \le I(\tau_\varepsilon h)$.
-By continuity, $\norm{\tau_\varepsilon |u|}_h \le I(\tau_\varepsilon h)$ for all $u \in \Lp^0(I)$.
-If $|u| \le \varepsilon$, then $\tau_\varepsilon |u| = |u|$ by \eqref{it:linf-level}, and $\norm{u}_h = \norm{|u|}_h \le I(\tau_\varepsilon h)$.
+If $|u| \le \varepsilon$, then $|u| \wedge h \le \varepsilon \wedge h = \tau_\varepsilon h$ by \rcor{L0-alg}.\eqref{it:L0-unit}, so $\norm{u}_h \le I(\tau_\varepsilon h)$ by \rcor{L0-norm}.
 
 \eqref{it:linf-real}
 Suppose that $|u| \le M$.
@@ -2187,26 +2198,40 @@ Conversely, if $1 \in L$, then $u = u \cdot 1 \in L$ for all $u \in \Lp^\infty(I
 Finally, we show that the norm of $\Lp^\infty(I)$ is determined by its action on $\Lone(I)$.
 This shows that the inequality of \rprop{Linf-Lp}.\eqref{it:linf-holder} is optimal for $p = 1$.
 
+\begin{lem}[mult-bound]
+Let $u \in \Lp^0(I)$ and let $M \ge 0$ be a real number.
+Suppose that $uf \in \Lone(I)$ and $I(uf) \le M I(f)$ for all $f \in L^+$.
+Then $u \le M$.
+\end{lem}
+\begin{proof}
+Let $v = (u - M)^+$, let $h \in L^+$, and let $w = v \wedge h$.
+By \rlem{clip}, $w \in L^+$.
+For all real numbers $x$ and $t$, the number $s = (x - M)^+ \wedge t^+$ satisfies $Ms + s^2 \le xs$: if $x \le M$, then $s = 0$; if $x \ge M$, then $0 \le s \le x - M$.
+By \rthm{calc0}, we can substitute $x = u$ and $t = h$, which gives $Mw + w^2 \le uw$.
+Since $uw \in \Lone(I)$ by the assumption, integrating gives
+\[ M I(w) + I(w^2) \le I(uw) \le M I(w). \]
+Hence, $\norm{w}_2^2 = I(w^2) = 0$, so $w = 0$ by \rlem{p-sep}.
+
+By \rcor{L0-norm}, $\norm{v}_h = I(w) = 0$ for all $h \in L^+$.
+It follows that $v = 0$, that is, $u \le M$.
+\end{proof}
+
 \begin{prop}[Linf-mult]
 Let $u \in \Lp^0(I)$ and let $M \ge 0$ be a real number.
-Then $|u| \le M$ if and only if $uf \in \Lone(I)$ and $\norm{uf}_1 \le M \norm{f}_1$ for all $f \in L$.
+Then the following conditions are equivalent:
+\begin{enumerate}
+\item \label{it:lm-bound} $|u| \le M$;
+\item \label{it:lm-norm} $uf \in \Lone(I)$ and $\norm{uf}_1 \le M \norm{f}_1$ for all $f \in \Lone(I)$;
+\item \label{it:lm-int} $uf \in \Lone(I)$ and $|I(uf)| \le M \norm{f}_1$ for all $f \in \Lone(I)$;
+\item \label{it:lm-pos} $uf \in \Lone(I)$ and $|I(uf)| \le M I(f)$ for all $f \in L^+$.
+\end{enumerate}
 \end{prop}
 \begin{proof}
-The ``only if'' part follows from \rprop{Linf-Lp}.\eqref{it:linf-holder} and \rlem{Linf-bound}.\eqref{it:linf-real}.
-Let us prove the converse.
-Let $v = (|u| - M)^+$, let $h \in L^+$, and let $w = v \wedge h$.
-By \rlem{clip}, $w \in L$.
-
-For all real numbers $x$ and $t$, the number $s = (|x| - M)^+ \wedge t^+$ satisfies $s^2 \le (|x| - M) s$: if $|x| \le M$, then $s = 0$; if $|x| \ge M$, then $0 \le s \le |x| - M$.
-By \rthm{calc0}, we can substitute $x = u$ and $t = h$, which gives $w^2 \le |u|w - Mw = |uw| - Mw$.
-By the assumption, $uw \in \Lone(I)$, so both sides belong to $\Lone(I)$.
-Integrating gives
-\[ I(w^2) \le \norm{uw}_1 - M \norm{w}_1 \le 0. \]
-Hence, $\norm{w}_2 = 0$, so $w = 0$ by \rlem{p-sep}.
-
-We have $\norm{f}_h = \norm{|f| \wedge h}_h$ for all $f \in L$, and this equation extends to $\Lp^0(I)$ by continuity.
-Thus, $\norm{v}_h = \norm{w}_h = 0$ for all $h \in L^+$.
-It follows that $v = 0$, that is, $|u| \le M$.
+\eqref{it:lm-bound} implies \eqref{it:lm-norm} by \rprop{Linf-Lp}.\eqref{it:linf-holder} and \rlem{Linf-bound}.\eqref{it:linf-real}.
+\eqref{it:lm-norm} implies \eqref{it:lm-int} since $|I(uf)| \le \norm{uf}_1$.
+\eqref{it:lm-int} implies \eqref{it:lm-pos} since $\norm{f}_1 = I(f)$ for $f \in L^+$.
+Finally, if \eqref{it:lm-pos} holds, then $I(uf) \le M I(f)$ and $I(-uf) \le M I(f)$ for all $f \in L^+$.
+By \rlem{mult-bound}, $u \le M$ and $-u \le M$, so $|u| \le M$.
 \end{proof}
 
 \begin{cor}[Linf-op]
@@ -2214,10 +2239,490 @@ For all $u \in \Lp^\infty(I)$, the norm $\norm{u}_\infty$ is the infimum, as an 
 \end{cor}
 \begin{proof}
 By \rlem{Linf-bound}.\eqref{it:linf-real}, it is enough to show that $|u| \le M$ if and only if $\norm{uf}_1 \le M \norm{f}_1$ for all $f \in \Lone(I)$.
-This follows from \rprop{Linf-mult} and \rprop{Linf-Lp}.\eqref{it:linf-holder}.
+Since $uf \in \Lone(I)$ for all $f \in \Lone(I)$ by \rprop{Linf-Lp}.\eqref{it:linf-holder}, this follows from \rprop{Linf-mult}.
 \end{proof}
 
 \section{Duality}
+\label{sec:duality}
+
+In this section, we describe the dual spaces of the Lebesgue spaces.
+Let $1 \le p < \infty$, and let $q$ be the conjugate exponent: $1/p + 1/q = 1$ if $p > 1$, and $q = \infty$ if $p = 1$.
+Every $g \in \Lp^q(I)$ defines a bounded functional $u \mapsto I(gu)$ on $\Lp^p(I)$.
+Classically, every bounded functional on $\Lp^p(\mu)$ is of this form if $1 < p < \infty$, and also if $p = 1$ and $\mu$ is $\sigma$-finite.
+Constructively, this cannot hold as stated.
+The norm of a bounded functional is in general only an upper real, while the norm of the functional defined by $g$ is $\norm{g}_q$, which is a real number if $q < \infty$.
+For $1 < p < \infty$, this is the only obstruction: the functionals defined by elements of $\Lp^q(I)$ are exactly the normable ones (\rthm{dual-p}).
+The proof follows the classical argument via uniform convexity.
+For $p = 1$, the norm $\norm{g}_\infty$ is itself only an upper real, so the functionals defined by elements of $\Lp^\infty(I)$ need not be normable.
+Instead, we characterize them by a local condition: a bounded functional $\Lambda$ on $\Lone(I)$ is of this form if and only if, for every $h \in L^+$, the functional $u \mapsto \Lambda(hu)$ on $\Lp^2(I)$ is normable (\rthm{dual-1}).
+As an application, we obtain a Radon--Nikodym theorem for integrals dominated by $I$ (\rcor{rn}).
+
+Throughout this section, $(L,I)$ is a full integration space, $1 \le p < \infty$, and $q$ is the conjugate exponent of $p$.
+
+\subsection{Normable functionals}
+
+We first recall the constructive notion of the norm of a functional.
+
+\begin{defn}[dual]
+Let $E$ be a normed space over $\mathbb{R}$.
+A \emph{bounded functional} on $E$ is an $\mathbb{R}$-linear map $\Lambda : E \to \mathbb{R}$ such that $|\Lambda u| \le C \norm{u}$ for some real $C \ge 0$ and all $u \in E$.
+The \emph{norm} of $\Lambda$ is the upper real
+\[ \norm{\Lambda} = \inf \{ C \in \mathbb{R}_{\ge 0} \mid |\Lambda u| \le C \norm{u} \text{ for all } u \in E \}, \]
+that is, $\norm{\Lambda} < r$ if and only if there is $C < r$ such that $|\Lambda u| \le C \norm{u}$ for all $u \in E$.
+The \emph{dual space} $E^*$ is the vector space of bounded functionals on $E$.
+A bounded functional $\Lambda$ is \emph{normable} if the set $\{ |\Lambda u| \mid u \in E,\ \norm{u} \le 1 \}$ has a supremum.
+\end{defn}
+
+\begin{remark}[normable]
+Equivalently, $\Lambda$ is normable if and only if the set
+\[ \{ \Lambda u \mid u \in E,\ \norm{u} \le 1 \} \]
+has a supremum, and the two suprema are equal.
+Indeed, the unit ball is closed under negation and $|\Lambda u| = \Lambda u \vee \Lambda(-u)$, so, for every real $x$, we have $|\Lambda u| > x$ for some $u$ in the unit ball if and only if $\Lambda u > x$ for some $u$ in the unit ball.
+\end{remark}
+
+The norm of $E^*$ satisfies the triangle inequality, but its values are upper reals, so $E^*$ is a normed space only in the same weak sense as $\Lp^\infty(I)$.
+For normable functionals, the two possible definitions of the norm agree:
+
+\begin{lem}[normable]
+Let $\Lambda$ be a normable functional on a normed space $E$, and let $s = \sup \{ |\Lambda u| \mid u \in E,\ \norm{u} \le 1 \}$.
+Then $|\Lambda u| \le s \norm{u}$ for all $u \in E$, and $\norm{\Lambda} = s$.
+In particular, the norm of a normable functional is a real number.
+\end{lem}
+\begin{proof}
+Let $u \in E$.
+For every rational $r > \norm{u}$, the element $u/r$ belongs to the unit ball, so $|\Lambda u| \le s r$.
+Hence, $|\Lambda u| \le s \norm{u}$, and $\norm{\Lambda} \le s$.
+Conversely, if $|\Lambda u| \le C \norm{u}$ for all $u$, then $|\Lambda u| \le C$ on the unit ball, so $s \le C$.
+Thus, $s \le \norm{\Lambda}$.
+\end{proof}
+
+Constructively, not every bounded functional is normable.
+Moreover, normable functionals do not form a linear subspace in general.
+We will see that, in contrast, the normable functionals on $\Lp^p(I)$ form a linear subspace for $1 < p < \infty$ (\rcor{dual-p}).
+
+The functionals we are interested in are defined by the following pairing.
+For $g \in \Lp^q(I)$, let $T_q g : \Lp^p(I) \to \mathbb{R}$ be the map
+\[ (T_q g)(u) = I(gu). \]
+Here the product $gu \in \Lone(I)$ is the product of $\Lp^0(I)$, which belongs to $\Lone(I)$ by \rcor{Lp-prod} if $p > 1$ and by \rprop{Linf-Lp}.\eqref{it:linf-holder} if $p = 1$.
+
+\begin{lem}[pairing]
+For every $g \in \Lp^q(I)$, the map $T_q g$ is a bounded functional on $\Lp^p(I)$ with $\norm{T_q g} \le \norm{g}_q$.
+The map $T_q : \Lp^q(I) \to \Lp^p(I)^*$ is linear.
+Two bounded functionals on $\Lp^p(I)$ that agree on $L$ are equal.
+\end{lem}
+\begin{proof}
+For $a \in \Lone(I)$, we have $|I(a)| \le I|a| = \norm{a}_1$.
+By \rcor{Lp-prod} and \rprop{Linf-Lp}.\eqref{it:linf-holder}, $\norm{gu}_1 \le \norm{g}_q \norm{u}_p$.
+This gives the bound.
+Linearity of $T_q g$ and of $T_q$ follows from bilinearity of the product in the $\mathbb{R}$-algebra $\Lp^0(I)$ and linearity of $I$.
+The last claim holds since bounded functionals are continuous and $L$ is dense in $\Lp^p(I)$.
+\end{proof}
+
+\subsection{Uniform convexity}
+
+For $1 < p < \infty$, we prove that $\Lp^p(I)$ is uniformly convex and deduce that normable functionals on it attain their norm.
+
+\begin{defn}
+A normed space $E$ is \emph{uniformly convex} if, for every $\varepsilon > 0$, there is $\delta > 0$ such that $\norm{u - v} < \varepsilon$ for all $u,v \in E$ with $\norm{u} \le 1$, $\norm{v} \le 1$, and $\norm{(u + v)/2} > 1 - \delta$.
+\end{defn}
+
+Clarkson~\cite{clarkson} proved that $\Lp^p(\mu)$ is uniformly convex for $1 < p < \infty$.
+For $p \ge 2$, this follows from his inequality $|(a + b)/2|^p + |(a - b)/2|^p \le (|a|^p + |b|^p)/2$.
+For $p < 2$, he proved the harder inequality $\norm{(u + v)/2}_p^q + \norm{(u - v)/2}_p^q \le \bigl( \norm{u}_p^p/2 + \norm{v}_p^p/2 \bigr)^{q-1}$, where $q$ is the conjugate exponent.
+Bishop and Bridges~\cite[Ch.~7, Theorem.~3.20 and Corollary.~3.22]{bishop-bridges} gave a constructive proof along these lines.
+Their proof rests on two inequalities between real numbers~\cite[Ch.~7, Lemma~3.19]{bishop-bridges}.
+They integrate them using Minkowski's inequality for $p \ge 2$ and a reverse Minkowski inequality for exponents below~$1$ for $p < 2$.
+The inequalities between real numbers are choice-free, but the integration step relies on their measure theory, in particular on the reverse Minkowski inequality, whose proof uses countable choice.
+We take a different route: a single pointwise inequality whose constants depend continuously on $p$, which we integrate as in the case $p \ge 2$.
+The resulting modulus is of order $\varepsilon^2$ for $p < 2$, whereas Clarkson's second inequality gives only $\varepsilon^q$.
+
+For real $r > 1$, we write $\sigma_r$ for the \emph{signed power}
+\[ \sigma_r(x) = (x^+)^{r-1} - (x^-)^{r-1}. \]
+It is continuous, increasing, and positively homogeneous of degree $r - 1$, that is, $\sigma_r(\lambda x) = \lambda^{r-1} \sigma_r(x)$ for $\lambda \ge 0$.
+We have $x \sigma_r(x) = |x|^r$ and $|\sigma_r(x)|^{r'} = |x|^r$, where $r'$ is the conjugate exponent of $r$.
+Moreover, for all $x,y \in \mathbb{R}$,
+\begin{equation}\label{eq:sp-tangent}
+|x|^r + r \sigma_r(x)(y - x) \le |y|^r.
+\end{equation}
+Indeed, since $x \sigma_r(x) = |x|^r$, this inequality is equivalent to $r \sigma_r(x) y \le |y|^r + (r - 1)|x|^r$.
+Since $|\sigma_r(x)|^{r'} = |x|^r$ and $1/r' = (r - 1)/r$, this follows from Young's inequality $\sigma_r(x) y \le |\sigma_r(x)|^{r'}/r' + |y|^r/r$.
+Intuitively, $r \sigma_r$ is the derivative of $|x|^r$, so \eqref{eq:sp-tangent} says that the graph of the convex function $|x|^r$ lies above its tangent lines.
+
+In particular, taking $x = 1$ and $y = 1 + t$, we get \emph{Bernoulli's inequality}: for all real $t \ge -1$,
+\begin{equation}\label{eq:bernoulli}
+(1 + t)^s \ge 1 + s t \text{ if } s \ge 1, \qquad (1 + t)^s \le 1 + s t \text{ if } 0 < s \le 1.
+\end{equation}
+The case $s = 1$ is trivial, and the second inequality follows from the first one applied to $1/s$ and $s t$.
+
+The following lemma bounds the growth of the derivative $p \sigma_p$ of $|x|^p$ from below, that is, it quantifies the strict convexity of $|x|^p$ on the cone $0 \le y \le R z$.
+
+\begin{lem}[sp-convex]
+Let $p > 1$ and $R \ge 0$, and let $m = 1 \wedge (p - 1)(R + 1)^{-|p - 2|}$.
+Then, for all $y,z \ge 0$ such that $y \le R z$,
+\[ \sigma_p(y + z) - \sigma_p(y - z) \ge m z^{p-1}. \]
+\end{lem}
+\begin{proof}
+If $z = 0$, then $y = 0$ and the inequality is trivial.
+Otherwise, by homogeneity of $\sigma_p$, we may assume that $z = 1$.
+If $y \le 1$, then $\sigma_p(y + 1) \ge 1$ and $\sigma_p(y - 1) \le 0$.
+Let $y \ge 1$.
+Let $s = p - 1$; then $\sigma_p(y + 1) = (y + 1)^s$ and $\sigma_p(y - 1) = (y - 1)^s$.
+We use Bernoulli's inequality \eqref{eq:bernoulli}.
+
+If $p \ge 2$, then $\sigma_p(y - 1) \le \sigma_p(y)$ and $(y + 1)^s = y^s (1 + 1/y)^s \ge y^s + s y^{s-1} \ge y^s + s$, so $\sigma_p(y + 1) - \sigma_p(y - 1) \ge p - 1 \ge 1$.
+
+If $p \le 2$, then $y - 1 = (y + 1)(1 - t)$ with $t = 2/(y + 1) \in [0,1]$, so
+\begin{align*}
+\sigma_p(y + 1) - \sigma_p(y - 1) & = (y + 1)^s \bigl( 1 - (1 - t)^s \bigr) \ge (y + 1)^s s t \\
+& = 2 s (y + 1)^{s-1} \ge 2(p - 1)(R + 1)^{p-2},
+\end{align*}
+where the last inequality holds since $y + 1 \le R + 1$ and $s - 1 \le 0$.
+
+In both cases, the difference is at least $m$.
+\end{proof}
+
+For $p > 1$ and $a,b \in \mathbb{R}$, let
+\[ D_p(a,b) = \frac{|a|^p + |b|^p}{2} - \Bigl| \frac{a + b}{2} \Bigr|^p, \]
+which is nonnegative by convexity of $|x|^p$.
+
+\begin{lem}[uc-real]
+Let $p > 1$.
+For every $\eta > 0$, there is $K \ge 0$ such that, for all $a,b \in \mathbb{R}$,
+\[ |a - b|^p \le \eta \bigl( |a|^p + |b|^p \bigr) + K D_p(a,b). \]
+\end{lem}
+\begin{proof}
+Choose a rational $\theta > 0$ such that $2^{p-1} \theta^p \le \eta$, and let
+\[ R = 2/\theta, \qquad m = 1 \wedge (p - 1)(R + 1)^{-|p - 2|}, \qquad K = \frac{2 \cdot 4^p}{p m}. \]
+We prove the inequality for this $K$.
+Let $c = (a + b)/2$ and $h = (a - b)/2$, so that $a = c + h$ and $b = c - h$.
+Since it is an inequality between real numbers, we may argue by cases.
+
+Suppose that $|h| \le \theta |c|$.
+By convexity, $|c|^p \le (|a|^p + |b|^p)/2$, so
+\[ |a - b|^p = 2^p |h|^p \le 2^p \theta^p |c|^p \le 2^{p-1} \theta^p \bigl( |a|^p + |b|^p \bigr) \le \eta \bigl( |a|^p + |b|^p \bigr). \]
+
+Suppose that $\theta |c| \le |h|$.
+Since the inequality does not change if we replace $a,b$ with $-a,-b$, we may assume that $c \ge 0$.
+Similarly, the inequality does not change if we swap $a$ and $b$, so we may assume that $h \ge 0$; then $c \le R h/2$.
+By \eqref{eq:sp-tangent}, we have
+\begin{align*}
+|c + h|^p & \ge |c + h/2|^p + p \sigma_p(c + h/2) \cdot h/2, & |c + h/2|^p & \ge |c|^p + p \sigma_p(c) \cdot h/2, \\
+|c - h|^p & \ge |c - h/2|^p - p \sigma_p(c - h/2) \cdot h/2, & |c - h/2|^p & \ge |c|^p - p \sigma_p(c) \cdot h/2.
+\end{align*}
+Adding these inequalities and using \rlem{sp-convex} with $y = c$ and $z = h/2$, we get
+\[ 2 D_p(a,b) = |c + h|^p + |c - h|^p - 2|c|^p \ge p \cdot \frac{h}{2} \bigl( \sigma_p(c + h/2) - \sigma_p(c - h/2) \bigr) \ge p m (h/2)^p. \]
+Hence,
+\[ |a - b|^p = 4^p (h/2)^p \le \frac{2 \cdot 4^p}{p m} D_p(a,b) = K D_p(a,b). \qedhere \]
+\end{proof}
+
+\begin{prop}[unif-convex]
+For $1 < p < \infty$, the space $\Lp^p(I)$ is uniformly convex.
+\end{prop}
+\begin{proof}
+Let $\varepsilon > 0$, let $\eta = \varepsilon^p/8$, and let $K > 0$ satisfy \rlem{uc-real} for $\eta$.
+Let $\delta = 1 \wedge \varepsilon^p/(4pK)$.
+Let $u,v \in \Lp^p(I)$ be such that $\norm{u}_p \le 1$, $\norm{v}_p \le 1$, and $\norm{(u + v)/2}_p > 1 - \delta$.
+By \rthm{calc0}, we can substitute $a = u$ and $b = v$ in the inequality of \rlem{uc-real}.
+By \rprop{Lp-char}, all terms belong to $\Lone(I)$.
+Integrating and using \rprop{Lp-char} again, we get
+\begin{align*}
+\norm{u - v}_p^p & \le \eta \bigl( \norm{u}_p^p + \norm{v}_p^p \bigr) + K \Bigl( \frac{\norm{u}_p^p + \norm{v}_p^p}{2} - \Bigl\| \frac{u + v}{2} \Bigr\|_p^p \Bigr) \\
+& \le 2\eta + K \bigl( 1 - (1 - \delta)^p \bigr) \le 2\eta + K p \delta < \varepsilon^p,
+\end{align*}
+where the third inequality follows from Bernoulli's inequality \eqref{eq:bernoulli}.
+Hence, $\norm{u - v}_p < \varepsilon$.
+\end{proof}
+
+\begin{lem}[attain]
+Let $E$ be a uniformly convex Banach space, and let $\Lambda$ be a normable functional on $E$ with $\norm{\Lambda} = 1$.
+Then there is a unique $u_0 \in E$ such that $\norm{u_0} \le 1$ and $\Lambda u_0 = 1$.
+Moreover, $\norm{u_0} = 1$.
+\end{lem}
+\begin{proof}
+By \rlem{normable}, $|\Lambda u| \le \norm{u}$ for all $u \in E$.
+For $\delta > 0$, let
+\[ S_\delta = \{ u \in E \mid \norm{u} \le 1,\ \Lambda u > 1 - \delta \}. \]
+Since $\Lambda$ is normable with norm $1$, the set $S_\delta$ is inhabited by \rremark{normable}.
+If $u,v \in S_\delta$, then
+\[ \Bigl\| \frac{u + v}{2} \Bigr\| \ge \Lambda \Bigl( \frac{u + v}{2} \Bigr) > 1 - \delta. \]
+By uniform convexity, for every $\varepsilon > 0$, there is $\delta > 0$ such that $\norm{u - v} < \varepsilon$ for all $u,v \in S_\delta$.
+Since $S_\delta \subseteq S_{\delta'}$ for $\delta \le \delta'$, the sets $S_\delta$ generate a Cauchy filter, which converges to some $u_0 \in E$.
+The sets $\{ u \mid \norm{u} \le 1 \}$ and $\{ u \mid \Lambda u \ge 1 - \delta \}$ are closed and contain $S_\delta$, so they contain $u_0$.
+Hence, $\norm{u_0} \le 1$ and $\Lambda u_0 \ge 1$.
+Since $\Lambda u_0 \le \norm{u_0} \le 1$, we get $\Lambda u_0 = \norm{u_0} = 1$.
+
+If $u_1$ is another element with $\norm{u_1} \le 1$ and $\Lambda u_1 = 1$, then $u_0$ and $u_1$ belong to every $S_\delta$, so $\norm{u_0 - u_1} < \varepsilon$ for every $\varepsilon > 0$, and $u_0 = u_1$.
+\end{proof}
+
+\subsection{The dual of $\Lp^p$ for $1 < p < \infty$}
+
+The signed power gives the duality map from $\Lp^r(I)$ to $\Lp^{r'}(I)$:
+
+\begin{lem}[signed-pow]
+Let $r > 1$, and let $r'$ be the conjugate exponent of $r$.
+The signed power $\sigma_r$ induces a map $\Lp^r(I) \to \Lp^{r'}(I)$ that is uniformly continuous on bounded subsets.
+For all $u,v \in \Lp^r(I)$,
+\begin{enumerate}
+\item \label{it:sp-norm} $\norm{\sigma_r(u)}_{r'}^{r'} = \norm{u}_r^r$ and $I(u \sigma_r(u)) = \norm{u}_r^r$;
+\item \label{it:sp-tangent} $\norm{u}_r^r + r I\bigl( \sigma_r(u)(v - u) \bigr) \le \norm{v}_r^r$.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+Since $r/r' = r - 1$, we have $\sigma_r(x) = (x^+)^{r/r'} - (x^-)^{r/r'}$.
+Thus, the first claim and the first identity of \eqref{it:sp-norm} follow from \rcor{Lp-pow}.
+Since $x \sigma_r(x) = |x|^r$, \rthm{calc0} gives $u \sigma_r(u) = |u|^r$, so $I(u \sigma_r(u)) = \norm{u}_r^r$ by \rprop{Lp-char}.
+
+\eqref{it:sp-tangent}
+By \rthm{calc0}, we can substitute $x = u$ and $y = v$ in \eqref{eq:sp-tangent}.
+All terms belong to $\Lone(I)$: $|u|^r$ and $|v|^r$ by \rprop{Lp-char}, and $\sigma_r(u)(v - u)$ by \rcor{Lp-prod}.
+Integrating gives the claim.
+\end{proof}
+
+\begin{thm}[dual-p]
+Let $1 < p < \infty$.
+\begin{enumerate}
+\item \label{it:dual-p-iso} For every $g \in \Lp^q(I)$, the functional $T_q g$ is normable and $\norm{T_q g} = \norm{g}_q$.
+In particular, $T_q$ is injective.
+\item \label{it:dual-p-onto} Every normable functional on $\Lp^p(I)$ is of the form $T_q g$ for some $g \in \Lp^q(I)$.
+\end{enumerate}
+Thus, $T_q$ is a norm-preserving bijection from $\Lp^q(I)$ onto the set of normable functionals on $\Lp^p(I)$.
+\end{thm}
+\begin{proof}
+\eqref{it:dual-p-iso}
+Let $g \in \Lp^q(I)$.
+By \rlem{pairing}, $|I(gu)| \le \norm{g}_q$ whenever $\norm{u}_p \le 1$.
+Let $\varepsilon > 0$.
+Either $\norm{g}_q < \varepsilon$ or $\norm{g}_q > 0$.
+In the first case, $u = 0$ satisfies $|I(gu)| > \norm{g}_q - \varepsilon$.
+In the second case, let $\psi = \sigma_q(g) \in \Lp^p(I)$.
+By \rlem{signed-pow}.\eqref{it:sp-norm} with $r = q$, we have $\norm{\psi}_p = \norm{g}_q^{q/p} = \norm{g}_q^{q-1} > 0$ and $I(g\psi) = \norm{g}_q^q$.
+Then $u = \psi/\norm{\psi}_p$ satisfies $\norm{u}_p = 1$ and $I(gu) = \norm{g}_q$.
+Hence, the supremum of $|I(gu)|$ over the unit ball exists and equals $\norm{g}_q$, so $T_q g$ is normable and $\norm{T_q g} = \norm{g}_q$ by \rlem{normable}.
+Since $T_q$ is linear, it is injective.
+
+\eqref{it:dual-p-onto}
+Let $\Lambda$ be a normable functional on $\Lp^p(I)$.
+
+\emph{The case $\norm{\Lambda} = 1$.}
+By \rprop{unif-convex} and \rlem{attain}, there is $u_0 \in \Lp^p(I)$ such that $\norm{u_0}_p \le 1$ and $\Lambda u_0 = 1$.
+Let $g = \sigma_p(u_0) \in \Lp^q(I)$, and let $w \in \Lp^p(I)$.
+Let $t > 0$ be a real number such that $t|\Lambda w| \le 1$, and let $x = u_0 + tw$.
+By \rlem{normable}, $0 \le 1 + t \Lambda w = \Lambda x \le \norm{x}_p$.
+By Bernoulli's inequality \eqref{eq:bernoulli} and \rlem{signed-pow}.\eqref{it:sp-tangent} applied to $x$ and $u_0$,
+\[ 1 + p t \Lambda w \le (1 + t \Lambda w)^p \le \norm{x}_p^p \le \norm{u_0}_p^p - p I\bigl( \sigma_p(x)(u_0 - x) \bigr) \le 1 + p t I\bigl( \sigma_p(u_0 + tw) w \bigr). \]
+Hence, $\Lambda w \le I(\sigma_p(u_0 + tw) w)$ for all sufficiently small $t > 0$.
+Since $\sigma_p : \Lp^p(I) \to \Lp^q(I)$ and $T_q$ are continuous, letting $t \to 0$ gives $\Lambda w \le I(gw)$.
+Applying this to $-w$, we get $\Lambda w = I(gw)$.
+Thus, $\Lambda = T_q g$.
+
+\emph{The general case.}
+We cannot decide whether $\norm{\Lambda} > 0$ or $\Lambda = 0$, so we construct $g$ as a limit.
+For $a > 0$, let $P_a$ be the set of $g \in \Lp^q(I)$ such that $|I(gu) - \Lambda u| \le a \norm{u}_p$ for all $u \in \Lp^p(I)$.
+Each $P_a$ is inhabited.
+Indeed, either $\norm{\Lambda} < a$ or $\norm{\Lambda} > 0$.
+In the first case, $0 \in P_a$.
+In the second case, $\Lambda/\norm{\Lambda}$ is normable with norm $1$, so $\Lambda/\norm{\Lambda} = T_q g'$ for some $g'$, and $\norm{\Lambda} g' \in P_a$.
+If $g,g' \in P_a$, then $\norm{T_q(g - g')} \le 2a$, so $\norm{g - g'}_q \le 2a$ by \eqref{it:dual-p-iso}.
+Thus, the sets $P_a$ become arbitrarily small as $a \to 0$.
+Since they are also inhabited and $P_a \subseteq P_b$ for $a \le b$, they generate a Cauchy filter on $\Lp^q(I)$, which converges to some $g$.
+Each $P_a$ is closed since $g \mapsto I(gu)$ is continuous, so $g \in P_a$ for all $a > 0$.
+Hence, $T_q g = \Lambda$.
+\end{proof}
+
+\begin{cor}[dual-p]
+Let $1 < p < \infty$.
+\begin{enumerate}
+\item \label{it:dual-p-sub} The normable functionals on $\Lp^p(I)$ form a linear subspace $N^p(I)$ of $\Lp^p(I)^*$, and $T_q$ is a linear isometric isomorphism from $\Lp^q(I)$ onto $N^p(I)$.
+In particular, $N^p(I)$ is a Banach space.
+\item \label{it:dual-p-refl} (Reflexivity) For every normable functional $\Phi$ on $N^p(I)$, there is a unique $u \in \Lp^p(I)$ such that $\Phi(\Lambda) = \Lambda u$ for all $\Lambda \in N^p(I)$.
+\end{enumerate}
+\end{cor}
+\begin{proof}
+\eqref{it:dual-p-sub}
+This follows from \rthm{dual-p} since $T_q$ is linear and isometric.
+
+\eqref{it:dual-p-refl}
+By \eqref{it:dual-p-sub}, $\Phi \circ T_q$ is a normable functional on $\Lp^q(I)$.
+By \rthm{dual-p} with $p$ and $q$ exchanged, there is a unique $u \in \Lp^p(I)$ such that $\Phi(T_q g) = I(ug) = (T_q g)(u)$ for all $g \in \Lp^q(I)$.
+Since $T_q$ is onto $N^p(I)$, this means that $\Phi(\Lambda) = \Lambda u$ for all $\Lambda \in N^p(I)$.
+\end{proof}
+
+For $p = 2$, \rthm{dual-p} is the representation theorem for normable functionals on the Hilbert space $\Lp^2(I)$ of \rprop{Lp}.\eqref{it:lp-hilbert}, and the representing element is given by the inner product.
+
+\subsection{The dual of $\Lone$}
+
+For $p = 1$, we have $q = \infty$, and the functionals $T_\infty g$ need not be normable since $\norm{g}_\infty$ is in general only an upper real.
+We first show that $T_\infty$ is still an isometry, with norms taken in upper reals.
+We say that a functional $\Lambda$ on $\Lone(I)$ is \emph{positive} if $\Lambda u \ge 0$ for all $u \ge 0$.
+
+\begin{prop}[dual-1-iso]
+Let $g \in \Lp^\infty(I)$.
+\begin{enumerate}
+\item \label{it:d1-norm} $\norm{T_\infty g} = \norm{g}_\infty$ as upper reals;
+\item \label{it:d1-pos} $T_\infty g$ is positive if and only if $g \ge 0$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+\eqref{it:d1-norm}
+This follows from \rprop{Linf-mult} since $\norm{g}_\infty$ is the infimum of all real $M \ge 0$ such that $|g| \le M$, and $\norm{T_\infty g}$ is the infimum of all real $M \ge 0$ satisfying condition \eqref{it:lm-int} of \rprop{Linf-mult} for $u = g$.
+
+\eqref{it:d1-pos}
+If $g \ge 0$ and $u \ge 0$, then $gu \ge 0$ by \rthm{calc0} since $x^+ y^+ \ge 0$ for all real $x,y$, so $I(gu) \ge 0$.
+Conversely, if $T_\infty g$ is positive, then $I(-gf) \le 0 = 0 \cdot I(f)$ for all $f \in L^+$, so $-g \le 0$ by \rlem{mult-bound}.
+\end{proof}
+
+Although $\norm{T_\infty g}$ need not be located, we obtain normable functionals if we multiply by a function $h \in L$ and replace the $\Lone$-norm with the $\Lp^2$-norm.
+Indeed, the functional $u \mapsto I(ghu)$ has norm $\norm{gh}_\infty$ on $\Lone(I)$, which is still only an upper real in general, but its norm on $\Lp^2(I)$ is $\norm{gh}_2$, which is a real number since $gh \in \Lp^2(I)$.
+We now define such functionals in general.
+Let $\Lambda$ be a bounded functional on $\Lone(I)$, and let $h \in L$.
+Since $h \in \Lp^2(I)$, \rprop{Lp}.\eqref{it:lp-holder} implies that $hu \in \Lone(I)$ and $\norm{hu}_1 \le \norm{h}_2 \norm{u}_2$ for all $u \in \Lp^2(I)$.
+Thus, the map
+\[ \Lambda_h : \Lp^2(I) \to \mathbb{R}, \qquad \Lambda_h(u) = \Lambda(hu), \]
+is a bounded functional on $\Lp^2(I)$.
+
+\begin{defn}[loc-normable]
+A bounded functional $\Lambda$ on $\Lone(I)$ is \emph{locally normable} if $\Lambda_h$ is normable for every $h \in L^+$.
+\end{defn}
+
+\begin{remark}
+The choice of $\Lp^2(I)$ in the definition of $\Lambda_h$ is only a matter of convenience.
+For every $1 < p < \infty$, we get an equivalent condition if we replace $\Lp^2(I)$ with $\Lp^p(I)$.
+The condition $p > 1$ is essential: for $p = 1$ and $\Lambda = T_\infty g$, the norm of $\Lambda_h$ is $\norm{gh}_\infty$, which is in general only an upper real.
+\end{remark}
+
+\begin{lem}[loc-normable]
+Let $\Lambda$ be a bounded functional on $\Lone(I)$.
+\begin{enumerate}
+\item \label{it:ln-intr} For $h \in L^+$, the functional $\Lambda_h$ is normable if and only if the set
+\[ \{ \Lambda(hf) \mid f \in L,\ \norm{f}_2 \le 1 \} \] has a supremum.
+\item \label{it:ln-rep} For every $g \in \Lp^\infty(I)$ and $h \in L$, we have $gh \in L$ and $(T_\infty g)_h = T_2(gh)$.
+In particular, $T_\infty g$ is locally normable.
+\item \label{it:ln-finite} If $1 \in L$, then $\Lambda$ is locally normable if and only if its restriction to $\Lp^2(I) \subseteq \Lone(I)$ is normable.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+\eqref{it:ln-intr}
+By \rremark{normable}, $\Lambda_h$ is normable if and only if $\{ \Lambda_h(u) \mid \norm{u}_2 \le 1 \}$ has a supremum.
+Every $u \in \Lp^2(I)$ with $\norm{u}_2 \le 1$ is a limit of elements $f \in L$ with $\norm{f}_2 \le 1$: if $f \in L$ and $\norm{u - f}_2 < \varepsilon$, then $f/(1 + \varepsilon)$ is such an element at distance less than $2\varepsilon$ from $u$.
+Since $\Lambda_h$ is continuous, both sets have the same upper bounds, and the claim follows.
+
+\eqref{it:ln-rep}
+We have $gh \in L \subseteq \Lp^2(I)$ by \rprop{Linf-Lp}.\eqref{it:linf-full}.
+For $u \in \Lp^2(I)$, we have $(T_\infty g)(hu) = I(g(hu)) = I((gh)u)$ since $\Lp^0(I)$ is associative.
+The second claim follows from \rthm{dual-p}.\eqref{it:dual-p-iso}.
+
+\eqref{it:ln-finite}
+By \rprop{Lp-finite}, $\Lp^2(I) \subseteq \Lone(I)$, and $\Lambda_1$ is the restriction of $\Lambda$ to $\Lp^2(I)$.
+Since $1 \in L^+$, this proves one direction.
+Conversely, suppose that $\Lambda_1$ is normable.
+By \rthm{dual-p}, $\Lambda_1 = T_2 v$ for some $v \in \Lp^2(I)$.
+Let $h \in L^+$.
+For $u \in \Lp^2(I)$, the elements $hu$ and $hv$ belong to $\Lp^2(I)$ by \rprop{Linf-Lp}.\eqref{it:linf-holder}, and $\Lambda_h(u) = \Lambda_1(hu) = I(v(hu)) = I((hv)u)$, so $\Lambda_h = T_2(hv)$ is normable.
+\end{proof}
+
+To describe the image of $T_\infty$, we need an auxiliary fact about $\Lp^0(I)$.
+
+\begin{lem}[L0-k]
+Let $C > 0$ and $\varepsilon > 0$ be real numbers, and let $f \in L$.
+Then there is $K \ge 0$ such that, for all $u,v \in \Lp^0(I)$ with $|u| \le C$ and $|v| \le C$,
+\[ |I(uf) - I(vf)| \le \varepsilon \norm{f}_1 + K \norm{u - v}_{|f|}. \]
+In particular, the map $u \mapsto I(uf)$ is continuous on $\{ u \in \Lp^0(I) \mid |u| \le C \}$ with respect to the uniformity of $\Lp^0(I)$.
+\end{lem}
+\begin{proof}
+Let $f$ be bounded by a rational $M > 0$, so that $|f| \le M$ in $\Lp^0(I)$ by \rlem{Linf-bound}.\eqref{it:linf-level}.
+Let $K = 2C(M/\varepsilon \vee 1)$.
+For all real $x,y$ with $|x| \le 2C$ and $|y| \le M$, we have
+\[ |x||y| \le \varepsilon |y| + K (|x| \wedge |y|). \]
+Indeed, if $|x| \le \varepsilon$, then this follows from the first term.
+If $|x| \ge \varepsilon$ and $|y| \ge \varepsilon$, then $K(|x| \wedge |y|) \ge K\varepsilon \ge 2CM$.
+If $|x| \ge \varepsilon \ge |y|$, then $K(|x| \wedge |y|) = K|y| \ge 2C|y|$.
+By \rcor{L0-alg}.\eqref{it:L0-box}, we can substitute $x = u - v$ and $y = f$.
+The elements $uf$ and $vf$ belong to $\Lone(I)$ by \rprop{Linf-Lp}.\eqref{it:linf-holder}.
+Integrating and using \rcor{L0-norm}, we get the claim.
+\end{proof}
+
+\begin{thm}[dual-1]
+The map $T_\infty$ is a bijection from $\Lp^\infty(I)$ onto the set of locally normable functionals on $\Lone(I)$, and $\norm{T_\infty g} = \norm{g}_\infty$ as upper reals.
+In particular, locally normable functionals form a linear subspace of $\Lone(I)^*$.
+\end{thm}
+\begin{proof}
+By \rlem{loc-normable}.\eqref{it:ln-rep} and \rprop{dual-1-iso}.\eqref{it:d1-norm}, $T_\infty$ is a norm-preserving map into the set of locally normable functionals.
+It is linear and $\Lp^\infty(I)$ is separated by \rthm{Linf-banach}, so it is injective.
+Let $\Lambda$ be a locally normable functional, and let $C \ge 1$ be a natural number such that $|\Lambda u| \le C \norm{u}_1$ for all $u$.
+We construct $g \in \Lp^\infty(I)$ such that $\Lambda = T_\infty g$.
+
+\emph{Local densities.}
+Let $d \in L^+$.
+Since $\Lambda_d$ is normable, \rthm{dual-p} gives a unique $v_d \in \Lp^2(I)$ such that $\Lambda_d = T_2 v_d$, that is, $\Lambda(du) = I(v_d u)$ for all $u \in \Lp^2(I)$.
+For $d \in L$, let $v_d = v_{d^+} - v_{d^-}$; then $\Lambda(du) = I(v_d u)$ also holds.
+Since $T_2$ is injective, $v_d$ is the unique element with this property, so the map $d \mapsto v_d$ is additive.
+
+Let $d \in L^+$.
+For every $f \in L^+$, we have $df \ge 0$, so
+\[ I(v_d f) = \Lambda(df) \le C \norm{df}_1 = C I(df), \]
+and similarly $I(-v_d f) \le C I(df)$.
+By \rlem{mult-bound} with $M = 0$, applied to $v_d - Cd$ and to $-v_d - Cd$, we get $|v_d| \le Cd$.
+For $d \in L$, it follows that $|v_d| \le |v_{d^+}| + |v_{d^-}| \le C(d^+ + d^-) = C|d|$.
+
+\emph{Gluing.}
+For $h \in L^+$, let $W(h) = v_{\tau h}$.
+We claim that the net $(W(h))_{h \in L^+}$ is Cauchy in $\Lp^0(I)$.
+Let $k \in L^+$, let $\eta > 0$, and let $h,h' \ge k/\eta$.
+\Rlem{cutoff} with $\chi(t,t') = (t^+ \wedge 1) - (t'^+ \wedge 1)$ gives $\norm{\tau h - \tau h'}_k \le I(\tau_\eta k)$.
+Since $W(h) - W(h') = v_{\tau h - \tau h'}$, we have $|W(h) - W(h')| \le C |\tau h - \tau h'|$.
+By \rcor{L0-norm} and the triangle inequality,
+\[ \norm{W(h) - W(h')}_k \le C \norm{\tau h - \tau h'}_k \le C I(\tau_\eta k). \]
+By \axref{R1}, this proves the claim.
+Let $g \in \Lp^0(I)$ be the limit of the net.
+By \rcor{L0-alg}.\eqref{it:L0-unit}, $|W(h)| \le C \tau h \le C$ for all $h$.
+Since the set $\{ u \in \Lp^0(I) \mid |u| \le C \}$ is closed, $|g| \le C$, so $g \in \Lp^\infty(I)$.
+
+\emph{Identification.}
+Let $f \in L$.
+For $h \in L^+$, we have $f \in \Lp^2(I)$ and
+\[ \Lambda(\tau h \cdot f) = I(v_{\tau h} f) = I(W(h) f). \]
+By \rlem{L0-k}, $I(W(h) f)$ converges to $I(gf)$.
+We show that $\Lambda(\tau h \cdot f)$ converges to $\Lambda f$, which implies that $\Lambda f = I(gf)$ for all $f \in L$, and $\Lambda = T_\infty g$ by \rlem{pairing}.
+
+Let $\eta > 0$ and $h \ge |f|/\eta$.
+\Rlem{cutoff} with $\chi(t,t',x) = x - (t^+ \wedge 1)x$ gives $\norm{f - \tau h \cdot f}_{|f|} \le I(\tau_\eta |f|)$.
+Since $|f - \tau h \cdot f| \le |f|$ by \rthm{calc}, the left side equals $\norm{f - \tau h \cdot f}_1$.
+By \axref{R1}, $\tau h \cdot f$ converges to $f$ in $\Lone(I)$, so $\Lambda(\tau h \cdot f)$ converges to $\Lambda f$.
+\end{proof}
+
+\begin{remark}
+Classically, the identification of the dual of $\Lone(\mu)$ with $\Lp^\infty(\mu)$ requires a hypothesis on $\mu$, such as $\sigma$-finiteness or, more generally, localizability.
+No such hypothesis appears in \rthm{dual-1}.
+The reason is that our definitions of $\Lp^0(I)$ and $\Lp^\infty(I)$ differ from the classical ones.
+They agree if and only if the measure is localizable, in which case \rthm{dual-1} recovers the classical result.
+\end{remark}
+
+\begin{remark}
+Suppose that $1 \in L$.
+Then $\Lp^\infty(I) = L$ by \rprop{Linf-Lp}.\eqref{it:linf-finite}, and \rlem{loc-normable}.\eqref{it:ln-finite} shows that $\Lambda$ is locally normable if and only if its restriction to $\Lp^2(I)$ is normable.
+In this case, \rthm{dual-1} says that a bounded functional on $\Lone(I)$ comes from $\Lp^\infty(I)$ if and only if its restriction to $\Lp^2(I)$ comes from $\Lp^2(I)$.
+\end{remark}
+
+As an application, we obtain a Radon--Nikodym theorem for integrals dominated by a multiple of $I$.
+
+\begin{cor}[rn][Radon--Nikodym]
+Let $J : L \to \mathbb{R}$ be an additive map, and let $C \ge 0$ be a real number such that $0 \le J(f) \le C I(f)$ for all $f \in L^+$.
+Then the following conditions are equivalent:
+\begin{enumerate}
+\item \label{it:rn-loc} for every $h \in L^+$, the set $\{ J(hf) \mid f \in L,\ \norm{f}_2 \le 1 \}$ has a supremum;
+\item \label{it:rn-dens} there is $g \in \Lp^\infty(I)$ such that $J(f) = I(gf)$ for all $f \in L$.
+\end{enumerate}
+In this case, $g$ is unique and $0 \le g \le C$.
+\end{cor}
+\begin{proof}
+Since $J$ is positive, $|J(f)| \le J|f| \le C \norm{f}_1$ for $f \in L$.
+Thus, $J$ extends to a bounded functional $\Lambda$ on $\Lone(I)$, which is positive since $L^+$ is dense in $\Lone(I)^+$.
+For $h \in L^+$ and $f \in L$, we have $hf \in L$, so $\Lambda(hf) = J(hf)$.
+By \rlem{loc-normable}.\eqref{it:ln-intr}, condition \eqref{it:rn-loc} says that $\Lambda$ is locally normable.
+By \rlem{pairing}, condition \eqref{it:rn-dens} says that $\Lambda = T_\infty g$.
+Hence, the conditions are equivalent and $g$ is unique by \rthm{dual-1}.
+Moreover, $g \ge 0$ by \rprop{dual-1-iso}.\eqref{it:d1-pos}, and $g \le C$ by \rlem{mult-bound}, since $I(gf) = J(f) \le C I(f)$ for $f \in L^+$.
+\end{proof}
 
 \bibliographystyle{amsplain}
 \bibliography{ref}
